@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Working-Whats</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg-void:       #0a0a0f;
+    --bg-deep:       #0f0f18;
+    --bg-card:       #14141f;
+    --bg-raised:     #1a1a2a;
+    --bg-hover:      #20202f;
+    --border-subtle: rgba(255,255,255,0.06);
+    --border-mid:    rgba(255,255,255,0.12);
+    --gold:          #c9a84c;
+    --gold-light:    #e2c97e;
+    --gold-dim:      rgba(201,168,76,0.15);
+    --teal:          #4ecdc4;
+    --teal-dim:      rgba(78,205,196,0.12);
+    --text-primary:  #f0ede4;
+    --text-muted:    #8a8a9a;
+    --text-dim:      #555568;
+    --radius-sm:     6px;
+    --radius-md:     12px;
+    --radius-lg:     18px;
+    --shadow-card:   0 4px 24px rgba(0,0,0,0.4);
+    --shadow-glow:   0 0 40px rgba(201,168,76,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-void);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 150px 150px;
+    pointer-events: none;
+    opacity: 0.6;
+  }
+
+  #sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: 260px;
+    background: var(--bg-deep);
+    border-right: 1px solid var(--border-subtle);
+    z-index: 100;
+    display: flex; flex-direction: column;
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .logo-text span { color: var(--gold); }
+  .logo-badge {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .sidebar-section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 20px 24px 8px;
+  }
+
+  .nav-item-custom {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 24px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: 0;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    position: relative;
+    border: none; background: none; width: 100%; text-align: left;
+  }
+
+  .nav-item-custom:hover {
+    color: var(--text-primary);
+    background: var(--bg-hover);
+  }
+
+  .nav-item-custom.active {
+    color: var(--gold-light);
+    background: var(--gold-dim);
+  }
+
+  .nav-item-custom.active::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--gold);
+    border-radius: 0 2px 2px 0;
+  }
+
+  .nav-item-custom i { font-size: 1rem; flex-shrink: 0; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--gold-dim);
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    border-radius: 20px;
+    border: 1px solid rgba(201,168,76,0.3);
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 20px 24px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .user-card {
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .user-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold) 0%, #8b5e2a 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700;
+    color: var(--bg-void);
+    flex-shrink: 0;
+  }
+
+  .user-name { font-size: 0.85rem; font-weight: 600; line-height: 1.2; }
+  .user-role { font-size: 0.7rem; color: var(--text-dim); }
+
+  #main {
+    margin-left: 260px;
+    min-height: 100vh;
+    position: relative; z-index: 1;
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0 32px;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .search-wrap {
+    position: relative; flex: 1; max-width: 400px;
+  }
+
+  .search-wrap i {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--text-dim); font-size: 0.9rem;
+  }
+
+  .search-input {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 9px 14px 9px 38px;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .search-input:focus { border-color: var(--gold); }
+  .search-input::placeholder { color: var(--text-dim); }
+
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+  .icon-btn {
+    width: 38px; height: 38px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    text-decoration: none;
+  }
+
+  .icon-btn:hover { border-color: var(--border-mid); color: var(--text-primary); }
+
+  .notif-dot {
+    position: absolute; top: 7px; right: 7px;
+    width: 7px; height: 7px;
+    background: var(--gold);
+    border-radius: 50%;
+    border: 2px solid var(--bg-void);
+  }
+
+  .page { display: none; padding: 32px; animation: fadeUp 0.35s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .page-subtitle { color: var(--text-muted); font-size: 0.9rem; margin-top: 6px; }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 22px 24px;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold) 0%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .stat-card:hover { transform: translateY(-2px); border-color: var(--border-mid); box-shadow: var(--shadow-card); }
+  .stat-card:hover::after { opacity: 1; }
+
+  .stat-icon {
+    width: 42px; height: 42px;
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    margin-bottom: 16px;
+  }
+
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text-primary);
+  }
+
+  .stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+
+  .stat-change {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 20px;
+    margin-top: 10px;
+    display: inline-block;
+  }
+
+  .stat-change.up { background: rgba(78,205,196,0.1); color: var(--teal); }
+  .stat-change.down { background: rgba(255,90,90,0.1); color: #ff7070; }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-subtle);
+  }
+
+  .course-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    height: 100%;
+  }
+
+  .course-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(201,168,76,0.3);
+    box-shadow: var(--shadow-card), var(--shadow-glow);
+  }
+
+  .course-thumb {
+    height: 140px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .course-thumb::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, var(--bg-card) 100%);
+  }
+
+  .course-body { padding: 16px 18px 18px; }
+
+  .course-category {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .course-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+  }
+
+  .course-meta {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  .course-meta i { font-size: 0.8rem; }
+
+  .progress-bar-custom {
+    height: 3px;
+    background: var(--bg-raised);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 100%);
+    border-radius: 4px;
+    transition: width 1s ease;
+  }
+
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+
+  /* ──feed ── */
+  .activity-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .activity-item:last-child { border-bottom: none; }
+
+  .activity-icon {
+    width: 34px; height: 34px; flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+  }
+
+  .activity-text { font-size: 0.85rem; line-height: 1.4; color: var(--text-primary); }
+  .activity-time { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--text-dim); margin-top: 2px; }
+
+  /* ── board ── */
+  .lb-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .lb-row:last-child { border-bottom: none; }
+  .lb-rank { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--text-dim); width: 20px; }
+  .lb-rank.gold-rank { color: var(--gold); font-weight: 600; }
+  .lb-avatar { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; }
+  .lb-name { font-size: 0.85rem; flex: 1; }
+  .lb-xp { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--gold); }
+
+  /* ── list ── */
+  .lesson-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 13px 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .lesson-item:hover { border-color: var(--border-mid); background: var(--bg-raised); }
+
+  .lesson-item.completed { opacity: 0.6; }
+
+  .lesson-num {
+    width: 28px; height: 28px; flex-shrink: 0;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    background: var(--bg-raised);
+    border: 1px solid var(--border-mid);
+    color: var(--text-muted);
+  }
+
+  .lesson-num.done { background: var(--teal-dim); border-color: var(--teal); color: var(--teal); }
+
+  .lesson-title { font-size: 0.875rem; flex: 1; }
+  .lesson-duration { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--text-dim); }
+
+  /* ── Quiz ── */
+  .quiz-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .quiz-question {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+
+  .quiz-option {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.875rem;
+    background: var(--bg-deep);
+  }
+
+  .quiz-option:hover { border-color: var(--gold); background: var(--gold-dim); }
+  .quiz-option.selected { border-color: var(--gold); background: var(--gold-dim); color: var(--gold-light); }
+  .quiz-option.correct { border-color: var(--teal); background: var(--teal-dim); color: var(--teal); }
+  .quiz-option.wrong { border-color: #ff7070; background: rgba(255,112,112,0.1); color: #ff7070; }
+
+  .quiz-radio {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--border-mid);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .quiz-option.selected .quiz-radio { border-color: var(--gold); background: var(--gold); }
+  .quiz-option.correct .quiz-radio { border-color: var(--teal); background: var(--teal); }
+
+  /* ── Butns ── */
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold) 0%, #a07428 100%);
+    color: var(--bg-void);
+    border: none;
+    padding: 10px 24px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.01em;
+  }
+
+  .btn-gold:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(201,168,76,0.3); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border-mid);
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  .cert-card {
+    background: linear-gradient(135deg, #1a1508 0%, var(--bg-card) 100%);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: var(--radius-md);
+    padding: 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cert-card::before {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%);
+  }
+
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 22px 24px;
+  }
+
+
+  .progress-circle {
+    width: 88px; height: 88px;
+    position: relative; margin: 0 auto 12px;
+  }
+
+  .progress-circle svg { transform: rotate(-90deg); }
+  .progress-circle .track { fill: none; stroke: var(--bg-raised); stroke-width: 6; }
+  .progress-circle .fill { fill: none; stroke: var(--gold); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+
+  .progress-circle-label {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gold-light);
+  }
+
+
+  .custom-tabs {
+    display: flex; gap: 4px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    margin-bottom: 24px;
+    width: fit-content;
+  }
+
+  .tab-btn {
+    padding: 8px 18px;
+    background: none;
+    border: none;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active { background: var(--bg-raised); color: var(--text-primary); }
+  .tab-btn:hover:not(.active) { color: var(--text-primary); }
+
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--bg-raised); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-mid); }
+
+  #mobile-toggle {
+    display: none;
+    position: fixed; top: 14px; left: 14px;
+    z-index: 200;
+    background: var(--bg-card);
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    width: 40px; height: 40px;
+    align-items: center; justify-content: center;
+    cursor: pointer; color: var(--text-primary);
+  }
+
+  @media (max-width: 768px) {
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: translateX(0); }
+    #main { margin-left: 0; }
+    .topbar { padding: 0 16px; }
+    .page { padding: 20px 16px; }
+    #mobile-toggle { display: flex; }
+    .page-title { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Mobile toggle -->
+<button id="mobile-toggle" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+
+<!-- Sidebar -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">Working<span>What</span></div>
+    <div class="logo-badge">E-Learning</div>
+  </div>
+
+  <div class="overflow-auto flex-grow-1">
+    <div class="sidebar-section-label">Principal</div>
+    <button class="nav-item-custom active" onclick="showPage('dashboard', this)">
+      <i class="bi bi-grid-1x2"></i> Tableau de bord
+      <span class="nav-badge">New</span>
+    </button>
+    <button class="nav-item-custom" onclick="showPage('courses', this)">
+      <i class="bi bi-collection-play"></i> Mes cours
+    </button>
+    <button class="nav-item-custom" onclick="showPage('explore', this)">
+      <i class="bi bi-compass"></i> Explorer
+    </button>
+    <button class="nav-item-custom" onclick="showPage('quiz', this)">
+      <i class="bi bi-patch-question"></i> Quiz
+    </button>
+
+    <div class="sidebar-section-label">Progression</div>
+    <button class="nav-item-custom" onclick="showPage('certif', this)">
+      <i class="bi bi-award"></i> Certificats
+      <span class="nav-badge">3</span>
+    </button>
+    <button class="nav-item-custom" onclick="showPage('leaderboard', this)">
+      <i class="bi bi-trophy"></i> Classement
+    </button>
+
+    <div class="sidebar-section-label">Communauté</div>
+    <button class="nav-item-custom" onclick="showPage('forum', this)">
+      <i class="bi bi-chat-dots"></i> Forum
+    </button>
+    <button class="nav-item-custom" onclick="showPage('settings', this)">
+      <i class="bi bi-gear"></i> Paramètres
+    </button>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">JD</div>
+      <div>
+        <div class="user-name">Jean Luck</div>
+        <div class="user-role">Étudiant Pro · 4 820 XP</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<main id="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="search-wrap">
+      <i class="bi bi-search"></i>
+      <input class="search-input" type="text" placeholder="Rechercher un cours, une leçon...">
+    </div>
+    <div class="topbar-actions">
+      <div class="icon-btn"><i class="bi bi-bell"></i><span class="notif-dot"></span></div>
+      <div class="icon-btn"><i class="bi bi-moon-stars"></i></div>
+      <div class="user-avatar" style="cursor:pointer">JD</div>
+    </div>
+  </div>
+
+  <!-- ════ PAGE: DASHBOARD ════ -->
+  <div id="page-dashboard" class="page active">
+    <div class="mb-4">
+      <div class="page-title">Bonjour, Jean :)</div>
+      <p class="page-subtitle">Vous avez 3 leçons en attente aujourd'hui. Continuez sur votre lancée !</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(201,168,76,0.1); color:var(--gold)"><i class="bi bi-play-circle"></i></div>
+          <div class="stat-number">12</div>
+          <div class="stat-label">Cours actifs</div>
+          <div class="stat-change up">↑ +2 ce mois</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(78,205,196,0.1); color:var(--teal)"><i class="bi bi-check2-circle"></i></div>
+          <div class="stat-number">87</div>
+          <div class="stat-label">Leçons terminées</div>
+          <div class="stat-change up">↑ +14 cette semaine</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(138,90,200,0.1); color:#b07ee8"><i class="bi bi-award"></i></div>
+          <div class="stat-number">3</div>
+          <div class="stat-label">Certificats obtenus</div>
+          <div class="stat-change up">↑ +1 ce mois</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(255,112,112,0.1); color:#ff9090"><i class="bi bi-fire"></i></div>
+          <div class="stat-number">14</div>
+          <div class="stat-label">Jours de suite</div>
+          <div class="stat-change down">↓ record: 21j</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <!-- Continue learning -->
+      <div class="col-lg-8">
+        <div class="section-title">Continuer l'apprentissage</div>
+        <div class="row g-3">
+          <div class="col-md-6" onclick="showPage('courses', document.querySelector('[data-page=courses]'))">
+            <div class="course-card">
+              <div class="course-thumb" style="background:linear-gradient(135deg,#1a0f2e,#2d1b4e)">🐍</div>
+              <div class="course-body">
+                <div class="course-category">Développement</div>
+                <div class="course-title">Python pour la Data Science</div>
+                <div class="course-meta">
+                  <span><i class="bi bi-play-circle"></i> 42 leçons</span>
+                  <span><i class="bi bi-clock"></i> 18h</span>
+                </div>
+                <div class="progress-bar-custom"><div class="progress-fill" style="width:68%"></div></div>
+                <div class="progress-label"><span>Progression</span><span>68%</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="course-card">
+              <div class="course-thumb" style="background:linear-gradient(135deg,#0f1f1a,#1a3329)">🎨</div>
+              <div class="course-body">
+                <div class="course-category">Design</div>
+                <div class="course-title">UI/UX Design — Figma Avancé</div>
+                <div class="course-meta">
+                  <span><i class="bi bi-play-circle"></i> 28 leçons</span>
+                  <span><i class="bi bi-clock"></i> 12h</span>
+                </div>
+                <div class="progress-bar-custom"><div class="progress-fill" style="width:35%"></div></div>
+                <div class="progress-label"><span>Progression</span><span>35%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity -->
+      <div class="col-lg-4">
+        <div class="section-title">Activité récente</div>
+        <div class="panel">
+          <div class="activity-item">
+            <div class="activity-icon" style="background:var(--teal-dim);color:var(--teal)"><i class="bi bi-check2"></i></div>
+            <div>
+              <div class="activity-text">Leçon terminée — <strong>Les listes en Python</strong></div>
+              <div class="activity-time">Il y a 2h</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:var(--gold-dim);color:var(--gold)"><i class="bi bi-star"></i></div>
+            <div>
+              <div class="activity-text">Quiz réussi avec <strong>92%</strong></div>
+              <div class="activity-time">Hier, 14h30</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:rgba(138,90,200,0.1);color:#b07ee8"><i class="bi bi-award"></i></div>
+            <div>
+              <div class="activity-text">Certificat obtenu — <strong>HTML/CSS Fondamentaux</strong></div>
+              <div class="activity-time">Il y a 3 jours</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon" style="background:rgba(255,112,112,0.1);color:#ff9090"><i class="bi bi-fire"></i></div>
+            <div>
+              <div class="activity-text">Série de <strong>14 jours</strong> maintenue 🔥</div>
+              <div class="activity-time">Aujourd'hui</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ PAGE: COURSES ════ -->
+  <div id="page-courses" class="page">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <div class="page-title">Mes cours</div>
+        <p class="page-subtitle">12 cours actifs · 3 terminés</p>
+      </div>
+      <div class="custom-tabs">
+        <button class="tab-btn active">En cours</button>
+        <button class="tab-btn">Terminés</button>
+        <button class="tab-btn">Favoris</button>
+      </div>
+    </div>
+
+    <!-- Course detail view -->
+    <div class="row g-3">
+      <div class="col-lg-4">
+        <div class="section-title">Leçons — Python DS</div>
+        <div id="lesson-list">
+          <!-- generated by JS -->
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="panel mb-3">
+          <div class="d-flex align-items-start gap-3 mb-3">
+            <div style="font-size:2.5rem">🐍</div>
+            <div class="flex-grow-1">
+              <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700">Python pour la Data Science</div>
+              <div style="color:var(--text-muted);font-size:0.85rem;margin-top:4px">Instructor : Dr. Amara Ndiaye · 42 leçons · 18h de contenu</div>
+              <div class="d-flex gap-2 mt-3">
+                <button class="btn-gold"><i class="bi bi-play-fill me-1"></i> Continuer</button>
+                <button class="btn-outline"><i class="bi bi-bookmark me-1"></i> Sauvegarder</button>
+              </div>
+            </div>
+            <div class="text-center">
+              <div class="progress-circle">
+                <svg viewBox="0 0 88 88" width="88" height="88">
+                  <circle class="track" cx="44" cy="44" r="38"/>
+                  <circle class="fill" cx="44" cy="44" r="38" id="prog-circle"
+                    stroke-dasharray="238.76" stroke-dashoffset="76.4"/>
+                </svg>
+                <div class="progress-circle-label">68%</div>
+              </div>
+              <div style="font-size:0.7rem;color:var(--text-dim)">Progression</div>
+            </div>
+          </div>
+
+          <div style="background:var(--bg-deep);border-radius:var(--radius-sm);padding:16px;font-size:0.85rem;color:var(--text-muted);line-height:1.6">
+            <strong style="color:var(--text-primary);display:block;margin-bottom:6px">📖 Description</strong>
+            Ce cours complet vous enseigne Python appliqué à la Data Science : manipulation de données avec Pandas, visualisation avec Matplotlib, et introduction au machine learning avec Scikit-learn.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ PAGE: EXPLORE ════ -->
+  <div id="page-explore" class="page">
+    <div class="mb-4">
+      <div class="page-title">Explorer les cours</div>
+      <p class="page-subtitle">Découvrez parmi 2 400+ cours disponibles</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="d-flex gap-2 flex-wrap mb-4">
+      <button class="btn-gold" style="padding:8px 16px;font-size:0.8rem">Tous</button>
+      <button class="btn-outline" style="padding:8px 16px;font-size:0.8rem">Développement</button>
+      <button class="btn-outline" style="padding:8px 16px;font-size:0.8rem">Design</button>
+      <button class="btn-outline" style="padding:8px 16px;font-size:0.8rem">Business</button>
+      <button class="btn-outline" style="padding:8px 16px;font-size:0.8rem">Marketing</button>
+      <button class="btn-outline" style="padding:8px 16px;font-size:0.8rem">Data Science</button>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-6 col-lg-3"><div class="course-card">
+        <div class="course-thumb" style="background:linear-gradient(135deg,#0a1628,#1c3060)">⚛️</div>
+        <div class="course-body">
+          <div class="course-category">Développement</div>
+          <div class="course-title">React.js — De Zéro à Expert</div>
+          <div class="course-meta"><span><i class="bi bi-people"></i> 8.2k</span><span><i class="bi bi-star-fill" style="color:var(--gold)"></i> 4.9</span></div>
+          <button class="btn-gold w-100" style="padding:8px;font-size:0.8rem">S'inscrire</button>
+        </div>
+      </div></div>
+      <div class="col-6 col-lg-3"><div class="course-card">
+        <div class="course-thumb" style="background:linear-gradient(135deg,#1a0a0a,#3d1212)">☁️</div>
+        <div class="course-body">
+          <div class="course-category">Cloud</div>
+          <div class="course-title">AWS Cloud Practitioner</div>
+          <div class="course-meta"><span><i class="bi bi-people"></i> 12k</span><span><i class="bi bi-star-fill" style="color:var(--gold)"></i> 4.7</span></div>
+          <button class="btn-gold w-100" style="padding:8px;font-size:0.8rem">S'inscrire</button>
+        </div>
+      </div></div>
+      <div class="col-6 col-lg-3"><div class="course-card">
+        <div class="course-thumb" style="background:linear-gradient(135deg,#0a1a0f,#1a3820)">🤖</div>
+        <div class="course-body">
+          <div class="course-category">IA & ML</div>
+          <div class="course-title">Machine Learning avec TensorFlow</div>
+          <div class="course-meta"><span><i class="bi bi-people"></i> 6.1k</span><span><i class="bi bi-star-fill" style="color:var(--gold)"></i> 4.8</span></div>
+          <button class="btn-gold w-100" style="padding:8px;font-size:0.8rem">S'inscrire</button>
+        </div>
+      </div></div>
+      <div class="col-6 col-lg-3"><div class="course-card">
+        <div class="course-thumb" style="background:linear-gradient(135deg,#1a1208,#3a2a10)">📊</div>
+        <div class="course-body">
+          <div class="course-category">Business</div>
+          <div class="course-title">Growth Hacking & Marketing Digital</div>
+          <div class="course-meta"><span><i class="bi bi-people"></i> 4.3k</span><span><i class="bi bi-star-fill" style="color:var(--gold)"></i> 4.6</span></div>
+          <button class="btn-gold w-100" style="padding:8px;font-size:0.8rem">S'inscrire</button>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ════ PAGE: QUIZ ════ -->
+  <div id="page-quiz" class="page">
+    <div class="mb-4">
+      <div class="page-title">Quiz — Python DS</div>
+      <p class="page-subtitle">Module 3 · Question 2/5 · Score actuel: <span style="color:var(--gold);font-family:'DM Mono',monospace">80%</span></p>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-8">
+        <!-- Progress -->
+        <div class="d-flex gap-2 mb-3">
+          <div style="flex:1;height:4px;border-radius:4px;background:var(--teal)"></div>
+          <div style="flex:1;height:4px;border-radius:4px;background:var(--teal)"></div>
+          <div style="flex:1;height:4px;border-radius:4px;background:var(--gold)"></div>
+          <div style="flex:1;height:4px;border-radius:4px;background:var(--bg-raised)"></div>
+          <div style="flex:1;height:4px;border-radius:4px;background:var(--bg-raised)"></div>
+        </div>
+
+        <div class="quiz-card">
+          <div class="quiz-question">Quelle méthode Pandas permet de supprimer les lignes contenant des valeurs nulles ?</div>
+          <div id="quiz-options">
+            <div class="quiz-option" onclick="selectOption(this, false)"><div class="quiz-radio"></div> df.remove_null()</div>
+            <div class="quiz-option" onclick="selectOption(this, true)"><div class="quiz-radio"></div> df.dropna()</div>
+            <div class="quiz-option" onclick="selectOption(this, false)"><div class="quiz-radio"></div> df.fillna(0)</div>
+            <div class="quiz-option" onclick="selectOption(this, false)"><div class="quiz-radio"></div> df.clean()</div>
+          </div>
+          <div id="quiz-feedback" style="display:none;margin-top:16px;padding:14px 16px;border-radius:var(--radius-sm);font-size:0.875rem"></div>
+          <div class="d-flex gap-2 mt-3">
+            <button class="btn-outline">← Précédent</button>
+            <button class="btn-gold" id="quiz-next" onclick="nextQuestion()" style="display:none">Suivant →</button>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="panel">
+          <div style="font-family:'Playfair Display',serif;font-weight:600;margin-bottom:16px">Votre score</div>
+          <div style="text-align:center;margin-bottom:20px">
+            <div style="font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;color:var(--gold)">80<span style="font-size:1.5rem">%</span></div>
+            <div style="color:var(--text-muted);font-size:0.85rem">4/5 bonnes réponses</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem"><span style="color:var(--text-muted)">Q1</span><span style="color:var(--teal)">✓ Correcte</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem"><span style="color:var(--text-muted)">Q2</span><span style="color:var(--gold)">→ En cours</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem"><span style="color:var(--text-muted)">Q3–5</span><span style="color:var(--text-dim)">Non répondues</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ PAGE: CERTIFICATES ════ -->
+  <div id="page-certif" class="page">
+    <div class="mb-4">
+      <div class="page-title">Mes certificats</div>
+      <p class="page-subtitle">3 certificats obtenus · 2 en progression</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6 col-lg-4">
+        <div class="cert-card">
+          <div style="font-size:2.5rem;margin-bottom:12px">🏆</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;margin-bottom:4px">HTML & CSS Fondamentaux</div>
+          <div style="color:var(--text-muted);font-size:0.8rem;margin-bottom:16px">Obtenu le 15 Mars 2025</div>
+          <div style="border:1px dashed rgba(201,168,76,0.3);border-radius:8px;padding:12px;margin-bottom:16px">
+            <div style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--gold);letter-spacing:0.1em">CERT-2025-H47F-9X2K</div>
+          </div>
+          <div class="d-flex gap-2 justify-content-center">
+            <button class="btn-gold" style="padding:8px 16px;font-size:0.8rem"><i class="bi bi-download me-1"></i>Télécharger</button>
+            <button class="btn-outline" style="padding:8px 16px;font-size:0.8rem"><i class="bi bi-share me-1"></i>Partager</button>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="cert-card">
+          <div style="font-size:2.5rem;margin-bottom:12px">⚡</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;margin-bottom:4px">JavaScript ES6+</div>
+          <div style="color:var(--text-muted);font-size:0.8rem;margin-bottom:16px">Obtenu le 2 Février 2025</div>
+          <div style="border:1px dashed rgba(201,168,76,0.3);border-radius:8px;padding:12px;margin-bottom:16px">
+            <div style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--gold);letter-spacing:0.1em">CERT-2025-J83M-2P5R</div>
+          </div>
+          <div class="d-flex gap-2 justify-content-center">
+            <button class="btn-gold" style="padding:8px 16px;font-size:0.8rem"><i class="bi bi-download me-1"></i>Télécharger</button>
+            <button class="btn-outline" style="padding:8px 16px;font-size:0.8rem"><i class="bi bi-share me-1"></i>Partager</button>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="cert-card" style="opacity:0.5">
+          <div style="font-size:2.5rem;margin-bottom:12px">🔒</div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;margin-bottom:4px">Python Data Science</div>
+          <div style="color:var(--text-muted);font-size:0.8rem;margin-bottom:16px">Progression : 68% — En cours</div>
+          <div class="progress-bar-custom" style="margin-bottom:16px"><div class="progress-fill" style="width:68%"></div></div>
+          <button class="btn-outline w-100" style="padding:8px;font-size:0.8rem">Continuer le cours</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ PAGE: LEADERBOARD ════ -->
+  <div id="page-leaderboard" class="page">
+    <div class="mb-4">
+      <div class="page-title">Classement global</div>
+      <p class="page-subtitle">Top apprenants · Mis à jour en temps réel</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="panel">
+          <div class="section-title">Ce mois-ci</div>
+          <div id="lb-list"></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="panel">
+          <div class="section-title">Votre position</div>
+          <div style="text-align:center;padding:24px">
+            <div style="font-family:'Playfair Display',serif;font-size:4rem;font-weight:900;color:var(--gold)">#23</div>
+            <div style="color:var(--text-muted);font-size:0.9rem">sur 4 820 apprenants</div>
+            <div style="margin-top:16px;font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--text-muted)">XP total : <span style="color:var(--gold-light)">4 820</span></div>
+            <div style="margin-top:8px;font-size:0.8rem;color:var(--teal)">↑ Vous avez grimpé de 7 places cette semaine !</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ PAGE: FORUM ════ -->
+  <div id="page-forum" class="page">
+    <div class="mb-4">
+      <div class="page-title">Forum communautaire</div>
+      <p class="page-subtitle">Posez vos questions, aidez les autres</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-12">
+        <div class="panel mb-3">
+          <textarea placeholder="Posez une question ou partagez une ressource..." style="width:100%;background:var(--bg-deep);border:1px solid var(--border-mid);border-radius:var(--radius-sm);padding:14px;color:var(--text-primary);font-family:'DM Sans',sans-serif;font-size:0.875rem;resize:vertical;min-height:80px;outline:none"></textarea>
+          <div class="d-flex justify-content-end mt-2">
+            <button class="btn-gold" style="padding:9px 20px;font-size:0.85rem">Publier</button>
+          </div>
+        </div>
+        <div id="forum-posts"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ PAGE: SETTINGS ════ -->
+  <div id="page-settings" class="page">
+    <div class="mb-4">
+      <div class="page-title">Paramètres</div>
+      <p class="page-subtitle">Gérez votre compte et vos préférences</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="panel mb-3">
+          <div style="font-family:'Playfair Display',serif;font-weight:600;margin-bottom:20px">Profil</div>
+          <div class="mb-3">
+            <label style="font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;display:block">Prénom Nom</label>
+            <input value="Jean Dupont" style="width:100%;background:var(--bg-deep);border:1px solid var(--border-mid);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text-primary);font-family:'DM Sans',sans-serif;font-size:0.875rem;outline:none">
+          </div>
+          <div class="mb-3">
+            <label style="font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;display:block">Email</label>
+            <input value="jean.dupont@example.com" style="width:100%;background:var(--bg-deep);border:1px solid var(--border-mid);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text-primary);font-family:'DM Sans',sans-serif;font-size:0.875rem;outline:none">
+          </div>
+          <button class="btn-gold">Sauvegarder</button>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="panel">
+          <div style="font-family:'Playfair Display',serif;font-weight:600;margin-bottom:20px">Préférences</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border-subtle)">
+            <div>
+              <div style="font-size:0.875rem">Notifications par email</div>
+              <div style="font-size:0.75rem;color:var(--text-muted)">Rappels de cours et badges</div>
+            </div>
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" checked style="cursor:pointer">
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border-subtle)">
+            <div>
+              <div style="font-size:0.875rem">Mode focus</div>
+              <div style="font-size:0.75rem;color:var(--text-muted)">Masquer les distractions</div>
+            </div>
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" style="cursor:pointer">
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0">
+            <div>
+              <div style="font-size:0.875rem">Rappels quotidiens</div>
+              <div style="font-size:0.75rem;color:var(--text-muted)">Notification à 09h00</div>
+            </div>
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" checked style="cursor:pointer">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ── Navigation ──
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item-custom').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ── Lessons ──
+const lessons = [
+  { title: 'Introduction à Python', dur: '12 min', done: true },
+  { title: 'Variables & Types', dur: '18 min', done: true },
+  { title: 'Structures de contrôle', dur: '22 min', done: true },
+  { title: 'Fonctions & lambdas', dur: '25 min', done: false, active: true },
+  { title: 'Classes et POO', dur: '30 min', done: false },
+  { title: 'NumPy fondamentaux', dur: '28 min', done: false },
+  { title: 'Pandas — DataFrames', dur: '35 min', done: false },
+  { title: 'Visualisation Matplotlib', dur: '24 min', done: false },
+];
+
+const ll = document.getElementById('lesson-list');
+if (ll) {
+  ll.innerHTML = lessons.map((l, i) => `
+    <div class="lesson-item ${l.done ? 'completed' : ''}" style="${l.active ? 'border-color:var(--gold);background:var(--gold-dim)' : ''}">
+      <div class="lesson-num ${l.done ? 'done' : ''}">${l.done ? '✓' : i + 1}</div>
+      <div class="lesson-title" style="${l.active ? 'color:var(--gold-light)' : ''}">${l.title}</div>
+      <div class="lesson-duration">${l.dur}</div>
+    </div>
+  `).join('');
+}
+
+// ── Leaderboard ──
+const lbData = [
+  { name: 'Sarah K.', xp: '12 450', color: '#c9a84c' },
+  { name: 'Amine B.', xp: '11 820', color: '#b07ee8' },
+  { name: 'Liu W.', xp: '10 990', color: '#4ecdc4' },
+  { name: 'Fatou D.', xp: '9 830', color: '#ff9090' },
+  { name: 'Carlos M.', xp: '8 740', color: '#74c0fc' },
+  { name: 'Jean D. (Vous)', xp: '4 820', color: '#c9a84c', you: true },
+];
+
+const lbl = document.getElementById('lb-list');
+if (lbl) {
+  lbl.innerHTML = lbData.map((u, i) => `
+    <div class="lb-row" style="${u.you ? 'background:var(--gold-dim);border-radius:8px;padding:8px 8px' : ''}">
+      <div class="lb-rank ${i === 0 ? 'gold-rank' : ''}">${i < 3 ? ['🥇','🥈','🥉'][i] : i + 1}</div>
+      <div class="lb-avatar" style="background:${u.color}22;color:${u.color}">${u.name.slice(0,2)}</div>
+      <div class="lb-name" style="${u.you ? 'font-weight:600;color:var(--gold-light)' : ''}">${u.name}</div>
+      <div class="lb-xp">${u.xp} xp</div>
+    </div>
+  `).join('');
+}
+
+// ── Forum ──
+const posts = [
+  { user: 'AM', name: 'Amine B.', time: '30 min', text: 'Est-ce que quelqu\'un peut expliquer la différence entre loc et iloc dans Pandas ?', likes: 12, replies: 4 },
+  { user: 'SD', name: 'Sarah D.', time: '2h', text: 'J\'ai enfin compris les décorateurs Python grâce au cours ! Vraiment bien expliqué.', likes: 28, replies: 7 },
+  { user: 'LW', name: 'Liu W.', time: '4h', text: 'Quelqu\'un a des ressources supplémentaires sur NumPy ? Le cours est top mais je veux aller plus loin.', likes: 6, replies: 2 },
+];
+
+const fp = document.getElementById('forum-posts');
+if (fp) {
+  fp.innerHTML = posts.map(p => `
+    <div class="panel mb-3">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <div class="lb-avatar" style="width:34px;height:34px;background:var(--bg-raised);color:var(--gold);border:1px solid var(--border-mid)">${p.user}</div>
+        <div>
+          <div style="font-size:0.875rem;font-weight:600">${p.name}</div>
+          <div style="font-size:0.72rem;color:var(--text-dim)">il y a ${p.time}</div>
+        </div>
+      </div>
+      <p style="font-size:0.875rem;color:var(--text-muted);margin-bottom:12px">${p.text}</p>
+      <div class="d-flex gap-3">
+        <button class="btn-outline" style="padding:6px 14px;font-size:0.78rem"><i class="bi bi-heart me-1"></i>${p.likes}</button>
+        <button class="btn-outline" style="padding:6px 14px;font-size:0.78rem"><i class="bi bi-chat me-1"></i>${p.replies} réponses</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Quiz ──
+let quizAnswered = false;
+function selectOption(el, correct) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const opts = document.querySelectorAll('.quiz-option');
+  opts.forEach(o => o.classList.remove('selected'));
+  el.classList.add(correct ? 'correct' : 'wrong');
+  // show correct answer anyway
+  opts[1].classList.add('correct');
+  const fb = document.getElementById('quiz-feedback');
+  fb.style.display = 'block';
+  fb.style.background = correct ? 'var(--teal-dim)' : 'rgba(255,112,112,0.1)';
+  fb.style.border = `1px solid ${correct ? 'var(--teal)' : '#ff7070'}`;
+  fb.style.color = correct ? 'var(--teal)' : '#ff9090';
+  fb.innerHTML = correct
+    ? '✓ Correct ! <strong>df.dropna()</strong> supprime les lignes avec des valeurs NaN.'
+    : '✗ Incorrect. La bonne réponse est <strong>df.dropna()</strong>.';
+  document.getElementById('quiz-next').style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  quizAnswered = false;
+  document.querySelectorAll('.quiz-option').forEach(o => {
+    o.classList.remove('selected','correct','wrong');
+  });
+  document.getElementById('quiz-feedback').style.display = 'none';
+  document.getElementById('quiz-next').style.display = 'none';
+  const q = document.querySelector('.quiz-question');
+  q.textContent = 'Quelle fonction NumPy permet de créer un tableau rempli de zéros ?';
+  const opts = document.querySelectorAll('.quiz-option');
+  const answers = ['np.zeros()', 'np.empty()', 'np.full(0)', 'np.array([0])'];
+  opts.forEach((o, i) => {
+    const r = o.querySelector('.quiz-radio');
+    o.onclick = () => selectOption(o, i === 0);
+    o.childNodes[1] && (o.childNodes[1].textContent = ' ' + answers[i]);
+  });
+}
+
+// nav data attr helper
+document.querySelectorAll('.nav-item-custom').forEach(el => {
+  const page = el.textContent.trim().toLowerCase();
+  el.dataset.page = page;
+});
+</script>
+</body>
+</html>
