@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mes Certificats | Learning Academy</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #0a0a0f; --bg-deep: #0f0f18; --bg-card: #14141f;
+    --bg-raised: #1a1a2a; --bg-hover: #20202f;
+    --border-subtle: rgba(255,255,255,0.06); --border-mid: rgba(255,255,255,0.12);
+    --gold: #c9a84c; --gold-light: #e2c97e; --gold-dim: rgba(201,168,76,0.15);
+    --teal: #4ecdc4; --teal-dim: rgba(78,205,196,0.12);
+    --text-primary: #f0ede4; --text-muted: #8a8a9a; --text-dim: #555568;
+    --radius-sm: 6px; --radius-md: 12px; --radius-lg: 18px;
+    --shadow-card: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-void);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 150px 150px;
+    pointer-events: none;
+    opacity: 0.6;
+  }
+
+  #sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: 260px;
+    background: var(--bg-deep);
+    border-right: 1px solid var(--border-subtle);
+    z-index: 100;
+    display: flex; flex-direction: column;
+    transition: transform 0.3s;
+  }
+  .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid var(--border-subtle); }
+  .logo-text { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; color: var(--text-primary); }
+  .logo-text span { color: var(--gold); }
+  .logo-badge { font-size: 0.6rem; letter-spacing: 0.2em; color: var(--text-dim); font-family: 'DM Mono', monospace; text-transform: uppercase; margin-top: 4px; }
+  .sidebar-section-label { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-dim); padding: 20px 24px 8px; }
+  .nav-item-custom {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 24px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+    background: none;
+    border: none;
+    text-align: left;
+  }
+  .nav-item-custom:hover { color: var(--text-primary); background: var(--bg-hover); }
+  .nav-item-custom.active { color: var(--gold-light); background: var(--gold-dim); }
+  .sidebar-footer { margin-top: auto; padding: 20px 24px; border-top: 1px solid var(--border-subtle); }
+  .user-card { display: flex; align-items: center; gap: 12px; }
+  .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--gold) 0%, #8b5e2a 100%); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: var(--bg-void); }
+  .user-name { font-size: 0.85rem; font-weight: 600; }
+  .user-role { font-size: 0.7rem; color: var(--text-dim); }
+
+  #main { margin-left: 260px; min-height: 100vh; }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 38px; height: 38px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .icon-btn:hover { border-color: var(--border-mid); color: var(--text-primary); }
+
+  .page { padding: 32px; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--text-primary); }
+  .page-subtitle { color: var(--text-muted); font-size: 0.9rem; margin-top: 6px; }
+
+  .certificate-card {
+    background: linear-gradient(135deg, #1a1508, var(--bg-card));
+    border: 2px solid var(--gold);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    height: 100%;
+  }
+  .certificate-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(201,168,76,0.3); }
+  .certificate-header {
+    background: linear-gradient(135deg, var(--gold), #a07428);
+    padding: 24px;
+    text-align: center;
+    color: var(--bg-void);
+  }
+  .certificate-icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .certificate-title { font-weight: 700; font-size: 1.2rem; margin: 0; }
+  .certificate-code { font-size: 0.7rem; opacity: 0.8; margin-top: 8px; font-family: monospace; }
+  .certificate-body { padding: 24px; }
+  .cert-info { display: flex; justify-content: space-between; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
+  .cert-info-label { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 4px; }
+  .cert-info-value { font-size: 0.85rem; font-weight: 600; }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold) 0%, #a07428 100%);
+    color: var(--bg-void);
+    border: none;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-gold:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(201,168,76,0.3); }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+  .empty-state i { font-size: 3rem; margin-bottom: 16px; opacity: 0.3; }
+
+  #mobile-toggle {
+    display: none;
+    position: fixed; top: 14px; left: 14px;
+    z-index: 200;
+    background: var(--bg-card);
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    width: 40px; height: 40px;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 768px) {
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: translateX(0); }
+    #main { margin-left: 0; }
+    #mobile-toggle { display: flex; }
+    .page { padding: 20px; }
+    .page-title { font-size: 1.5rem; }
+    .cert-info { flex-direction: column; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<button id="mobile-toggle" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">Learning<span>Academy</span></div>
+    <div class="logo-badge">E-Learning</div>
+  </div>
+  <div class="overflow-auto flex-grow-1">
+    <div class="sidebar-section-label">Principal</div>
+    <button class="nav-item-custom" onclick="window.location.href='dashboard.html'"><i class="bi bi-grid-1x2"></i> Tableau de bord</button>
+    <button class="nav-item-custom" onclick="window.location.href='formations.html'"><i class="bi bi-collection-play"></i> Mes cours</button>
+    <button class="nav-item-custom" onclick="window.location.href='formation.html'"><i class="bi bi-compass"></i> Explorer</button>
+    <button class="nav-item-custom" onclick="window.location.href='quiz-dash.html'"><i class="bi bi-patch-question"></i> Quiz</button>
+     <button class="nav-item-custom" onclick="window.location.href='cas-pratique-dash.html'">
+      <i class="bi bi-tools"></i> Cas pratique
+    </button>
+    <div class="sidebar-section-label">Progression</div>
+    <button class="nav-item-custom active" onclick="window.location.href='certificats.html'"><i class="bi bi-award"></i> Certificats</button>
+    <button class="nav-item-custom" onclick="window.location.href='notes.html'"><i class="bi bi-pencil-square"></i> Mes notes</button>
+    <button class="nav-item-custom" onclick="window.location.href='ressources.html'"><i class="bi bi-folder"></i> Ressources</button>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar" id="userAvatar">JD</div>
+      <div>
+        <div class="user-name" id="userName">Chargement...</div>
+        <div class="user-role" id="userRole">Élève</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main id="main">
+  <div class="topbar">
+    <div class="topbar-actions">
+      <div class="icon-btn" onclick="window.location.href='../login.html';localStorage.clear();"><i class="bi bi-box-arrow-right"></i></div>
+      <div class="user-avatar" style="cursor:pointer" id="topbarAvatar">JD</div>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="mb-4">
+      <div class="page-title">Mes certificats</div>
+      <p class="page-subtitle">Tous vos certificats et attestations obtenus</p>
+    </div>
+    <div id="certificatesList"></div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../admin/config.js"></script>
+<script>
+  const token = localStorage.getItem('token');
+  if (!token) window.location.href = '../login.html';
+
+  let user = JSON.parse(localStorage.getItem('user') || '{}');
+  if (user.role !== 'eleve') {
+    localStorage.clear();
+    window.location.href = '../login.html';
+  }
+
+  const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+
+  const userInitial = (user.nom ? user.nom.charAt(0) : 'E').toUpperCase();
+  document.getElementById('userName').textContent = user.nom || 'Étudiant';
+  document.getElementById('userRole').textContent = 'Élève';
+  document.getElementById('userAvatar').textContent = userInitial;
+  document.getElementById('topbarAvatar').textContent = userInitial;
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+
+  async function loadCertificates() {
+    try {
+      const res = await fetch(API_URL + '/api/certificats/eleve/' + user.id, { headers });
+      
+      if (res.status === 401) {
+        localStorage.clear();
+        window.location.href = '../login.html';
+        return;
+      }
+
+      const certificats = res.ok ? await res.json() : [];
+      const list = document.getElementById('certificatesList');
+
+      if (certificats.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <i class="bi bi-award"></i>
+            <p>Aucun certificat obtenu</p>
+            <p style="font-size: 0.85rem; margin-top: 8px;">Complétez une formation pour recevoir votre certificat par email !</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = certificats.map(cert => `
+        <div class="col-md-6 col-lg-4">
+          <div class="certificate-card">
+            <div class="certificate-header">
+              <div class="certificate-icon"><i class="bi bi-award-fill"></i></div>
+              <h3 class="certificate-title">${escapeHtml(cert.formation_titre || 'Certificat')}</h3>
+              <div class="certificate-code">${escapeHtml(cert.code_unique || 'CERT-' + cert.id)}</div>
+            </div>
+            <div class="certificate-body">
+              <div class="cert-info">
+                <div>
+                  <div class="cert-info-label">Formation</div>
+                  <div class="cert-info-value">${escapeHtml(cert.formation_titre || 'Formation')}</div>
+                </div>
+              </div>
+              <div class="cert-info" style="border-bottom: none;">
+                <div>
+                  <div class="cert-info-label">Date d'obtention</div>
+                  <div class="cert-info-value">${new Date(cert.date_obtention).toLocaleDateString('fr-FR')}</div>
+                </div>
+                <div>
+                  <div class="cert-info-label">Délivré par</div>
+                  <div class="cert-info-value">Learning Academy</div>
+                </div>
+              </div>
+              <div class="mt-3">
+                <div class="alert alert-info" style="background: var(--teal-dim); border: none; color: var(--teal); font-size: 0.75rem;">
+                  <i class="bi bi-envelope"></i> Un email avec votre certificat vous a été envoyé
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+    } catch (err) {
+      console.error('Erreur:', err);
+      document.getElementById('certificatesList').innerHTML = `
+        <div class="empty-state">
+          <i class="bi bi-exclamation-triangle"></i>
+          <p>Erreur de chargement des certificats</p>
+        </div>
+      `;
+    }
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+  }
+
+  loadCertificates();
+</script>
+<script src="../chatbot.js"></script>
+</body>
+</html>

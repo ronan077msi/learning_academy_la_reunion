@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin — Élèves | Learning Academy</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1a3a6b;
+      --primary-dark: #0d2144;
+      --gold: #c9a84c;
+      --text: #2c2c2c;
+      --muted: #6c757d;
+      --bg-light: #f4f6fb;
+      --border: #e0e0e0;
+      --success: #28a745;
+      --danger: #dc3545;
+    }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial;
+      background: var(--bg-light);
+      color: var(--text);
+    }
+
+    .navbar {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .navbar-brand {
+      font-weight: 900;
+      font-size: 1.3rem;
+      color: var(--primary) !important;
+    }
+
+    .navbar-brand span { color: var(--gold); }
+
+    .page-header {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      margin-bottom: 32px;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .page-subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .table-card {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+
+    table {
+      margin-bottom: 0;
+    }
+
+    th {
+      background: #f8f9fa;
+      border-bottom: 2px solid var(--border);
+      font-weight: 700;
+      color: var(--text);
+      padding: 16px !important;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      padding: 14px 16px !important;
+      vertical-align: middle;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr:hover {
+      background: #f8f9fa;
+    }
+
+    .badge-status {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .btn-group-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-action:hover {
+      transform: translateY(-2px);
+    }
+
+    .alert-box {
+      border-radius: 12px;
+      border: none;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .form-control, .form-select {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,58,107,0.1);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border: none;
+      padding: 10px 24px;
+      font-weight: 600;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(26,58,107,0.2);
+    }
+
+    @media (max-width: 768px) {
+      .page-title { font-size: 1.2rem; }
+      .btn-group-actions { flex-direction: column; gap: 4px; }
+      .btn-action { font-size: 0.75rem; padding: 4px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+      <a class="navbar-brand" href="dashboard.html"><i class="bi bi-speedometer2"></i> Learning <span>Academy</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navAdmin">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navAdmin">
+        <div class="ms-auto d-flex gap-2">
+          <a href="dashboard.html" class="btn btn-sm btn-outline-primary"><i class="bi bi-house"></i> Tableau de bord</a>
+          <a href="login.html" class="btn btn-sm btn-outline-danger" onclick="localStorage.clear();return true;"><i class="bi bi-box-arrow-right"></i> Déconnecter</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-header">
+  <div class="container-fluid px-3 px-lg-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <h1 class="page-title"><i class="bi bi-people-fill"></i> Gérer les élèves</h1>
+        <p class="page-subtitle">Créez, modifiez ou supprimez des comptes élèves</p>
+      </div>
+      <button class="btn btn-primary" id="btnCreate" data-bs-toggle="modal" data-bs-target="#eleveModal">
+        <i class="bi bi-plus-lg"></i> Créer un élève
+      </button>
+    </div>
+
+    <!-- BARRE DE RECHERCHE ET FILTRES -->
+    <div class="row mt-4 g-3">
+      <div class="col-md-5">
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+          <input type="text" class="form-control" id="searchInput" placeholder="Rechercher par nom, identifiant ou email...">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <select class="form-select" id="filterActif">
+          <option value="all">📌 Tous les élèves</option>
+          <option value="1">✅ Actifs uniquement</option>
+          <option value="0">❌ Inactifs uniquement</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select class="form-select" id="sortBy">
+          <option value="nom_asc">🔤 Nom A-Z</option>
+          <option value="nom_desc">🔤 Nom Z-A</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select class="form-select" id="perPage">
+          <option value="10">10 par page</option>
+          <option value="25" selected>25 par page</option>
+          <option value="50">50 par page</option>
+          <option value="100">100 par page</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <main class="container-fluid px-3 px-lg-4 mb-5">
+    <div id="alertBox" class="alert alert-dismissible fade show alert-box" role="alert">
+      <span id="alertMsg"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Identifiant</th>
+              <th>Nom complet</th>
+              <th>Email</th>
+              <th class="text-center">Actif</th>
+              <th style="width:220px" class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="students">
+            <tr><td colspan="5" class="text-center py-4"><i class="bi bi-hourglass-split"></i> Chargement...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+<!-- Pagination -->
+<div class="d-flex justify-content-between align-items-center mt-3">
+  <div>
+    <span class="text-muted" id="paginationInfo">Affichage 0 à 0 sur 0 élèves</span>
+  </div>
+  <nav>
+    <ul class="pagination mb-0" id="pagination">
+      <li class="page-item disabled"><a class="page-link" href="#" onclick="changePage(-1);return false;">Précédent</a></li>
+      <li class="page-item disabled"><a class="page-link" href="#" onclick="changePage(1);return false;">Suivant</a></li>
+    </ul>
+  </nav>
+</div>
+
+  <!-- Modal Créer Élève -->
+  <div class="modal fade" id="eleveModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-person-plus"></i> Créer un élève</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="formEleve">
+            <div class="mb-3">
+              <label class="form-label">Identifiant *</label>
+              <input type="text" class="form-control" id="identifiant" placeholder="ex: student001" required>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Nom *</label>
+                <input type="text" class="form-control" id="nom" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Prénom</label>
+                <input type="text" class="form-control" id="prenom">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" id="email" placeholder="eleve@example.com">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">PIN *</label>
+              <input type="password" class="form-control" id="pin" placeholder="4-6 caractères" required>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="button" class="btn btn-primary" id="submitEleveBtn"><i class="bi bi-check-lg"></i> Créer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Inscription Formation -->
+  <div class="modal fade" id="inscriptionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="inscriptionModalTitle">
+            <i class="bi bi-book"></i> Formations de l'élève
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-bold">Inscrire à une formation</label>
+            <div class="d-flex gap-2">
+              <select class="form-select" id="formationSelect">
+                <option value="">-- Choisir une formation --</option>
+              </select>
+              <button class="btn btn-primary" onclick="inscrireEleve()" style="white-space:nowrap">
+                <i class="bi bi-plus-lg"></i> Inscrire
+              </button>
+            </div>
+          </div>
+          <hr>
+          <h6 class="fw-bold mb-3">Formations inscrites :</h6>
+          <div id="inscriptionsEleve"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="config.js"></script>
+ <script>
+  const token = localStorage.getItem('token');
+  if (!token) window.location.href = 'login.html';
+
+  const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+  let modal;
+  let allStudents = [];
+  let currentPage = 1;
+  let perPage = 25;
+  let searchTerm = '';
+  let filterActif = 'all';
+  let sortBy = 'nom_asc';
+
+  function showAlert(msg, type = 'danger') {
+    const box = document.getElementById('alertBox');
+    box.className = `alert alert-${type} alert-dismissible fade show alert-box`;
+    document.getElementById('alertMsg').textContent = msg;
+    box.style.display = 'block';
+    setTimeout(() => { box.style.display = 'none'; }, 5000);
+  }
+
+  // Filtrer, trier et paginer les élèves
+  function filterAndSortStudents() {
+    let filtered = [...allStudents];
+    
+    // Filtre par recherche
+    if (searchTerm) {
+      const term = searchTerm.toLowerCase();
+      filtered = filtered.filter(s => 
+        s.identifiant?.toLowerCase().includes(term) ||
+        s.nom?.toLowerCase().includes(term) ||
+        s.prenom?.toLowerCase().includes(term) ||
+        s.email?.toLowerCase().includes(term)
+      );
+    }
+    
+    // Filtre par statut actif
+    if (filterActif !== 'all') {
+      filtered = filtered.filter(s => s.actif == filterActif);
+    }
+    
+    // Tri
+    switch(sortBy) {
+      case 'date_desc':
+        filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        break;
+      case 'date_asc':
+        filtered.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+        break;
+      case 'nom_asc':
+        filtered.sort((a, b) => (a.nom || '').localeCompare(b.nom || ''));
+        break;
+      case 'nom_desc':
+        filtered.sort((a, b) => (b.nom || '').localeCompare(a.nom || ''));
+        break;
+    }
+    
+    return filtered;
+  }
+
+  function renderTable() {
+    const filtered = filterAndSortStudents();
+    const totalPages = Math.ceil(filtered.length / perPage);
+    const start = (currentPage - 1) * perPage;
+    const end = start + perPage;
+    const pageStudents = filtered.slice(start, end);
+    
+    // Mettre à jour les infos de pagination
+    document.getElementById('paginationInfo').innerHTML = 
+      `Affichage ${start + 1} à ${Math.min(end, filtered.length)} sur ${filtered.length} élèves`;
+    
+    // Mettre à jour les boutons de pagination
+    const prevBtn = document.querySelector('#pagination li:first-child');
+    const nextBtn = document.querySelector('#pagination li:last-child');
+    if (currentPage <= 1) {
+      prevBtn.classList.add('disabled');
+    } else {
+      prevBtn.classList.remove('disabled');
+    }
+    if (currentPage >= totalPages) {
+      nextBtn.classList.add('disabled');
+    } else {
+      nextBtn.classList.remove('disabled');
+    }
+    
+    const tbody = document.getElementById('students');
+    if (pageStudents.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Aucun élève trouvé</td></tr>';
+      return;
+    }
+    
+    tbody.innerHTML = pageStudents.map(s => `
+      <tr>
+        <td><strong>${escapeHtml(s.identifiant)}</strong></td>
+        <td>${escapeHtml((s.nom || '') + ' ' + (s.prenom || ''))}</td>
+        <td>${escapeHtml(s.email || '-')}</td>
+        <td class="text-center">
+          <span class="badge-status ${s.actif ? 'bg-success' : 'bg-danger'}">
+            ${s.actif ? '✓ Oui' : '✗ Non'}
+          </span>
+        </td>
+        <td>
+          <div class="btn-group-actions">
+            <button class="btn btn-sm btn-outline-info btn-action inscrire-btn" data-id="${s.id}" data-nom="${escapeHtml(s.nom)}" title="Gérer formations">
+              <i class="bi bi-book"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-warning btn-action edit-pin-btn" data-id="${s.id}" title="Modifier PIN">
+              <i class="bi bi-key"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-danger btn-action delete-btn" data-id="${s.id}" title="Supprimer">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+    
+    // Réattacher les événements
+    attachEvents();
+  }
+  
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+  
+  function attachEvents() {
+    document.querySelectorAll('.inscrire-btn').forEach(btn => {
+      btn.removeEventListener('click', window.inscrireHandler);
+      window.inscrireHandler = () => {
+        const id = btn.getAttribute('data-id');
+        const nom = btn.getAttribute('data-nom');
+        openInscriptionModal(id, nom);
+      };
+      btn.addEventListener('click', window.inscrireHandler);
+    });
+    
+    document.querySelectorAll('.edit-pin-btn').forEach(btn => {
+      btn.removeEventListener('click', window.editPinHandler);
+      window.editPinHandler = async () => {
+        const id = btn.getAttribute('data-id');
+        const newPin = prompt('Entrez le nouveau PIN (4-6 caractères):');
+        if (!newPin || !newPin.trim()) return;
+        const res = await fetch(API_URL + '/api/eleves/' + id + '/pin', {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({ pin: newPin.trim() })
+        });
+        if (res.ok) {
+          showAlert('PIN modifié avec succès', 'success');
+          loadEleves();
+        } else {
+          const err = await res.json().catch(() => ({}));
+          showAlert(err.message || 'Erreur modification PIN', 'danger');
+        }
+      };
+      btn.addEventListener('click', window.editPinHandler);
+    });
+    
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+      btn.removeEventListener('click', window.deleteHandler);
+      window.deleteHandler = async () => {
+        const id = btn.getAttribute('data-id');
+        if (!confirm('Êtes-vous sûr de vouloir supprimer cet élève ?')) return;
+        const res = await fetch(API_URL + '/api/eleves/' + id, { method: 'DELETE', headers });
+        if (res.ok) {
+          showAlert('Élève supprimé', 'success');
+          loadEleves();
+        } else {
+          showAlert('Erreur suppression');
+        }
+      };
+      btn.addEventListener('click', window.deleteHandler);
+    });
+  }
+  
+  function changePage(delta) {
+    const filtered = filterAndSortStudents();
+    const totalPages = Math.ceil(filtered.length / perPage);
+    const newPage = currentPage + delta;
+    if (newPage >= 1 && newPage <= totalPages) {
+      currentPage = newPage;
+      renderTable();
+    }
+  }
+  
+  window.changePage = changePage;
+  
+  async function loadEleves() {
+    try {
+      const res = await fetch(API_URL + '/api/eleves', { headers });
+      if (res.status === 401) {
+        localStorage.clear();
+        window.location.href = 'login.html';
+        return;
+      }
+      if (!res.ok) {
+        showAlert(`Erreur ${res.status} lors du chargement`);
+        return;
+      }
+      allStudents = await res.json();
+      currentPage = 1;
+      renderTable();
+    } catch (err) {
+      showAlert('Erreur: ' + err.message);
+    }
+  }
+  
+  // Écouteurs pour les filtres
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    searchTerm = e.target.value;
+    currentPage = 1;
+    renderTable();
+  });
+  
+  document.getElementById('filterActif').addEventListener('change', (e) => {
+    filterActif = e.target.value;
+    currentPage = 1;
+    renderTable();
+  });
+  
+  document.getElementById('sortBy').addEventListener('change', (e) => {
+    sortBy = e.target.value;
+    currentPage = 1;
+    renderTable();
+  });
+  
+  document.getElementById('perPage').addEventListener('change', (e) => {
+    perPage = parseInt(e.target.value);
+    currentPage = 1;
+    renderTable();
+  });
+  
+  // Reste du code identique pour le modal, etc.
+  modal = new bootstrap.Modal(document.getElementById('eleveModal'));
+  
+  document.getElementById('submitEleveBtn').addEventListener('click', async () => {
+    const body = {
+      identifiant: document.getElementById('identifiant').value.trim(),
+      nom: document.getElementById('nom').value.trim(),
+      prenom: document.getElementById('prenom').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      pin: document.getElementById('pin').value.trim()
+    };
+    
+    if (!body.identifiant || !body.nom || !body.pin) {
+      showAlert('Identifiant, nom et PIN sont requis');
+      return;
+    }
+    
+    try {
+      const res = await fetch(API_URL + '/api/eleves', { method: 'POST', headers, body: JSON.stringify(body) });
+      if (res.ok) {
+        showAlert('Élève créé', 'success');
+        modal.hide();
+        document.getElementById('formEleve').reset();
+        loadEleves();
+      } else {
+        const errData = await res.json().catch(() => ({}));
+        showAlert(`Erreur ${res.status}: ${errData.message || 'Création échouée'}`);
+      }
+    } catch (err) {
+      showAlert('Erreur: ' + err.message);
+    }
+  });
+  
+  let selectedEleveId = null;
+  let allFormations = [];
+  let inscriptionModal;
+  
+  async function loadFormations() {
+    try {
+      const res = await fetch(API_URL + '/api/formations', { headers });
+      allFormations = res.ok ? await res.json() : [];
+      const sel = document.getElementById('formationSelect');
+      sel.innerHTML = '<option value="">-- Choisir une formation --</option>' +
+        allFormations.map(f => `<option value="${f.id}">${escapeHtml(f.titre)}</option>`).join('');
+    } catch(e) { console.error(e); }
+  }
+  
+  async function openInscriptionModal(eleveId, nom) {
+    selectedEleveId = eleveId;
+    document.getElementById('inscriptionModalTitle').innerHTML = 
+      `<i class="bi bi-book"></i> Formations de ${escapeHtml(nom)}`;
+    await loadInscriptions(eleveId);
+    
+    if (!inscriptionModal) {
+      inscriptionModal = new bootstrap.Modal(document.getElementById('inscriptionModal'));
+    }
+    inscriptionModal.show();
+  }
+  
+  async function loadInscriptions(eleveId) {
+    try {
+      const res = await fetch(API_URL + '/api/inscriptions/eleve/' + eleveId, { headers });
+      const inscriptions = res.ok ? await res.json() : [];
+      const container = document.getElementById('inscriptionsEleve');
+      
+      if (inscriptions.length === 0) {
+        container.innerHTML = '<p class="text-muted">Aucune formation inscrite</p>';
+        return;
+      }
+      
+      container.innerHTML = inscriptions.map(i => `
+        <div class="d-flex align-items-center justify-content-between p-3 mb-2" 
+             style="background:#f8f9fc;border-radius:8px;border:1px solid var(--border)">
+          <div>
+            <div style="font-weight:600">${escapeHtml(i.titre || 'Formation')}</div>
+            <div style="font-size:0.8rem;color:var(--muted)">
+              Inscrit le ${new Date(i.date_inscription).toLocaleDateString('fr-FR')}
+            </div>
+            <div class="mt-1">
+              <div style="height:6px;background:#e0e0e0;border-radius:3px;width:200px">
+                <div style="height:6px;background:var(--primary);border-radius:3px;width:${i.progression || 0}%"></div>
+              </div>
+              <small class="text-muted">${i.progression || 0}% complété</small>
+            </div>
+          </div>
+          <div class="d-flex gap-2 align-items-center">
+            <span class="badge ${i.statut === 'en_cours' ? 'bg-primary' : i.statut === 'terminee' ? 'bg-success' : 'bg-warning text-dark'}">
+              ${i.statut}
+            </span>
+            <button class="btn btn-sm btn-outline-danger" onclick="desinscrireEleve(${i.inscription_id})">
+              <i class="bi bi-x"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    } catch(e) { console.error(e); }
+  }
+  
+  async function inscrireEleve() {
+    const formationId = document.getElementById('formationSelect').value;
+    if (!formationId) { alert('Choisissez une formation'); return; }
+    
+    try {
+      const res = await fetch(API_URL + '/api/inscriptions', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ 
+          utilisateur_id: selectedEleveId, 
+          formation_id: formationId 
+        })
+      });
+      
+      if (res.ok) {
+        showAlert('✅ Élève inscrit à la formation', 'success');
+        await loadInscriptions(selectedEleveId);
+      } else {
+        const err = await res.json();
+        alert('Erreur: ' + (err.message || 'Inscription échouée'));
+      }
+    } catch(e) { alert('Erreur: ' + e.message); }
+  }
+  
+  async function desinscrireEleve(inscriptionId) {
+    if (!confirm('Désinscrire cet élève de cette formation ?')) return;
+    try {
+      const res = await fetch(API_URL + '/api/inscriptions/' + inscriptionId, {
+        method: 'DELETE', headers
+      });
+      if (res.ok) await loadInscriptions(selectedEleveId);
+    } catch(e) { alert('Erreur: ' + e.message); }
+  }
+  
+  window.inscrireEleve = inscrireEleve;
+  window.desinscrireEleve = desinscrireEleve;
+  window.openInscriptionModal = openInscriptionModal;
+  
+  loadFormations();
+  loadEleves();
+</script>
+<script src="../chatbot.js"></script>
+</body>
+</html>

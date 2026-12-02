@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Chapitres | Learning Academy Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1a3a6b;
+      --primary-dark: #0d2144;
+      --gold: #c9a84c;
+      --text: #2c2c2c;
+      --muted: #6c757d;
+      --bg-light: #f4f6fb;
+      --border: #e0e0e0;
+    }
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial;
+      background: var(--bg-light);
+      color: var(--text);
+    }
+    .navbar {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .navbar-brand {
+      font-weight: 900;
+      font-size: 1.3rem;
+      color: var(--primary) !important;
+    }
+    .page-header {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      margin-bottom: 32px;
+    }
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+    .formation-selector {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .form-control, .form-select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 0.2rem rgba(26,58,107,0.1);
+      outline: none;
+    }
+    .btn-primary-custom {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary-custom:hover {
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(26,58,107,0.2);
+    }
+    .chapitre-card {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      transition: all 0.2s;
+    }
+    .chapitre-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .chapitre-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chapitre-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+    .modules-list {
+      margin-top: 12px;
+      padding-left: 0;
+    }
+    .module-item {
+      list-style: none;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .module-item:last-child {
+      border-bottom: none;
+    }
+    .module-title {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    .btn-action {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    .btn-edit {
+      background: #e8eff7;
+      color: var(--primary);
+    }
+    .btn-edit:hover {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-delete {
+      background: #fef2f2;
+      color: #ef4444;
+    }
+    .btn-delete:hover {
+      background: #ef4444;
+      color: white;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+      <a class="navbar-brand" href="dashboard.html"><i class="bi bi-book"></i> Learning <span style="color: var(--gold);">Academy</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navAdmin">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navAdmin">
+        <ul class="navbar-nav ms-auto gap-2">
+          <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-graph-up"></i> Tableau de bord</a></li>
+          <li class="nav-item"><a class="nav-link" href="formations.html"><i class="bi bi-book"></i> Formations</a></li>
+          <li class="nav-item"><a class="nav-link active" href="chapitres.html"><i class="bi bi-bookmarks"></i> Chapitres</a></li>
+          <li class="nav-item"><a class="nav-link" href="modules.html"><i class="bi bi-collection"></i> Modules</a></li>
+          <li class="nav-item"><a class="nav-link" href="lecons.html"><i class="bi bi-file-text"></i> Leçons</a></li>
+          <li class="nav-item"><a class="nav-link" href="quiz.html"><i class="bi bi-question-circle"></i> Quiz</a></li>
+          <li class="nav-item"><a class="nav-link" href="../login.html" onclick="localStorage.clear();return true;"><i class="bi bi-box-arrow-right"></i> Déconnecter</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="container-fluid px-3 px-lg-4">
+      <h1 class="page-title"><i class="bi bi-bookmarks"></i> Chapitres</h1>
+    </div>
+  </div>
+
+  <main class="container-fluid px-3 px-lg-4 mb-5">
+    <!-- Formation Selector -->
+    <div class="formation-selector">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-8">
+          <label class="form-label"><i class="bi bi-book"></i> Formation</label>
+          <select class="form-select" id="formationSelect" onchange="loadChapitres()">
+            <option value="">— Sélectionner une formation —</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <button class="btn-primary-custom w-100" data-bs-toggle="modal" data-bs-target="#chapitreModal" onclick="resetForm()" id="addChapitreBtn" disabled>
+            <i class="bi bi-plus-lg"></i> Ajouter un chapitre
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chapitres List -->
+    <div id="chapitresList"></div>
+  </main>
+
+  <!-- Modal Chapitre -->
+  <div class="modal fade" id="chapitreModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="chapitreModalTitle">Ajouter un chapitre</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="chapitreForm">
+            <div class="form-group mb-3">
+              <label class="form-label">Titre</label>
+              <input type="text" id="chapitreTitre" class="form-control" required>
+            </div>
+            <div class="form-group mb-3">
+              <label class="form-label">Description</label>
+              <textarea id="chapitreDescription" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="form-group mb-3">
+              <label class="form-label">Ordre</label>
+              <input type="number" id="chapitreOrdre" class="form-control" value="1" min="1">
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="button" class="btn-primary-custom" onclick="saveChapitre()">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="config.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '../login.html';
+
+    const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+    let formations = [];
+    let chapitres = [];
+    let currentFormationId = null;
+    let editingChapitreId = null;
+
+    async function loadFormations() {
+      try {
+        const res = await fetch(API_URL + '/api/cours', { headers });
+        formations = await res.json() || [];
+        const sel = document.getElementById('formationSelect');
+        formations.forEach(f => {
+          const opt = document.createElement('option');
+          opt.value = f.id;
+          opt.text = f.titre;
+          sel.appendChild(opt);
+        });
+      } catch (err) {
+        console.error('Erreur formations:', err);
+      }
+    }
+
+    async function loadChapitres() {
+      currentFormationId = document.getElementById('formationSelect').value;
+      document.getElementById('addChapitreBtn').disabled = !currentFormationId;
+
+      if (!currentFormationId) {
+        document.getElementById('chapitresList').innerHTML = '';
+        return;
+      }
+
+      try {
+        const res = await fetch(API_URL + '/api/chapitres?formation_id=' + currentFormationId, { headers });
+        chapitres = await res.json() || [];
+        renderChapitres();
+      } catch (err) {
+        console.error('Erreur chapitres:', err);
+      }
+    }
+
+    function renderChapitres() {
+      const container = document.getElementById('chapitresList');
+      
+      if (!chapitres || chapitres.length === 0) {
+        container.innerHTML = '<div class="empty-state"><i class="bi bi-inbox"></i><p>Aucun chapitre</p></div>';
+        return;
+      }
+
+      container.innerHTML = chapitres.map(c => `
+        <div class="chapitre-card">
+          <div class="chapitre-header">
+            <div>
+              <div class="chapitre-title"><i class="bi bi-bookmark"></i> ${c.titre}</div>
+              <div style="font-size: 0.9rem; color: var(--muted); margin-top: 4px;">${c.description || ''}</div>
+            </div>
+            <div class="gap-2" style="display: flex;">
+              <button class="btn-action btn-edit" onclick="editChapitre(${c.id})"><i class="bi bi-pencil"></i></button>
+              <button class="btn-action btn-delete" onclick="deleteChapitre(${c.id})"><i class="bi bi-trash"></i></button>
+            </div>
+          </div>
+          <div id="modules-${c.id}"></div>
+          <button class="btn btn-sm btn-outline-primary mt-3" data-bs-toggle="modal" data-bs-target="#moduleModal" onclick="resetModuleForm(${c.id})">
+            <i class="bi bi-plus"></i> Ajouter un module
+          </button>
+        </div>
+      `).join('');
+
+      // Charger les modules pour chaque chapitre
+      for (const c of chapitres) {
+        loadModulesForChapitre(c.id);
+      }
+    }
+
+    async function loadModulesForChapitre(chapitreId) {
+      try {
+        const res = await fetch(API_URL + '/api/modules/chapitre/' + chapitreId, { headers });
+        const mods = await res.json() || [];
+        const container = document.getElementById('modules-' + chapitreId);
+        
+        if (!mods || mods.length === 0) {
+          container.innerHTML = '<p style="color: var(--muted); font-size: 0.9rem; margin-top: 8px;">Aucun module</p>';
+          return;
+        }
+
+        container.innerHTML = '<ul class="modules-list">' + mods.map(m => `
+          <li class="module-item">
+            <span class="module-title">${m.titre}</span>
+            <button class="btn-action btn-delete" onclick="deleteModule(${m.id})" style="padding: 4px 8px;"><i class="bi bi-trash"></i></button>
+          </li>
+        `).join('') + '</ul>';
+      } catch (err) {
+        console.error('Erreur modules:', err);
+      }
+    }
+
+    function resetForm() {
+      editingChapitreId = null;
+      document.getElementById('chapitreForm').reset();
+      document.getElementById('chapitreModalTitle').textContent = 'Ajouter un chapitre';
+    }
+
+    function editChapitre(id) {
+      const chap = chapitres.find(c => c.id === id);
+      if (chap) {
+        editingChapitreId = id;
+        document.getElementById('chapitreTitre').value = chap.titre;
+        document.getElementById('chapitreDescription').value = chap.description || '';
+        document.getElementById('chapitreOrdre').value = chap.ordre || 1;
+        document.getElementById('chapitreModalTitle').textContent = 'Éditer le chapitre';
+        new bootstrap.Modal(document.getElementById('chapitreModal')).show();
+      }
+    }
+
+    async function saveChapitre() {
+      const titre = document.getElementById('chapitreTitre').value;
+      const description = document.getElementById('chapitreDescription').value;
+      const ordre = parseInt(document.getElementById('chapitreOrdre').value);
+
+      if (!titre) {
+        alert('Titre requis');
+        return;
+      }
+
+      try {
+        const method = editingChapitreId ? 'PUT' : 'POST';
+        const url = editingChapitreId ? 
+          API_URL + '/api/chapitres/' + editingChapitreId : 
+          API_URL + '/api/chapitres';
+
+        const res = await fetch(url, {
+          method,
+          headers,
+          body: JSON.stringify({ formation_id: currentFormationId, titre, description, ordre })
+        });
+
+        if (res.ok) {
+          bootstrap.Modal.getInstance(document.getElementById('chapitreModal')).hide();
+          loadChapitres();
+        }
+      } catch (err) {
+        console.error('Erreur:', err);
+        alert('Erreur lors de la sauvegarde');
+      }
+    }
+
+    async function deleteChapitre(id) {
+      if (!confirm('Êtes-vous sûr?')) return;
+      try {
+        const res = await fetch(API_URL + '/api/chapitres/' + id, {
+          method: 'DELETE',
+          headers
+        });
+        if (res.ok) loadChapitres();
+      } catch (err) {
+        console.error('Erreur:', err);
+      }
+    }
+
+    function resetModuleForm(chapitreId) {
+      // TODO: Implement module creation modal
+      alert('Créer un module: Allez à Modules');
+    }
+
+    async function deleteModule(id) {
+      if (!confirm('Êtes-vous sûr?')) return;
+      try {
+        const res = await fetch(API_URL + '/api/modules/' + id, {
+          method: 'DELETE',
+          headers
+        });
+        if (res.ok) loadChapitres();
+      } catch (err) {
+        console.error('Erreur:', err);
+      }
+    }
+
+    loadFormations();
+  </script>
+</body>
+</html>

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sommaire | Learning Academy</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #0a0a0f; --bg-deep: #0f0f18; --bg-card: #14141f;
+    --bg-raised: #1a1a2a; --bg-hover: #20202f;
+    --border-subtle: rgba(255,255,255,0.06); --border-mid: rgba(255,255,255,0.12);
+    --gold: #c9a84c; --gold-light: #e2c97e; --gold-dim: rgba(201,168,76,0.15);
+    --teal: #4ecdc4; --teal-dim: rgba(78,205,196,0.12);
+    --text-primary: #f0ede4; --text-muted: #8a8a9a; --text-dim: #555568;
+    --radius-sm: 6px; --radius-md: 12px; --radius-lg: 18px;
+    --shadow-card: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-void);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 150px 150px;
+    pointer-events: none;
+    opacity: 0.6;
+  }
+
+  #sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: 260px;
+    background: var(--bg-deep);
+    border-right: 1px solid var(--border-subtle);
+    z-index: 100;
+    display: flex; flex-direction: column;
+    transition: transform 0.3s;
+  }
+
+  .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid var(--border-subtle); }
+  .logo-text { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; color: var(--text-primary); }
+  .logo-text span { color: var(--gold); }
+  .logo-badge { font-size: 0.6rem; letter-spacing: 0.2em; color: var(--text-dim); font-family: 'DM Mono', monospace; text-transform: uppercase; margin-top: 4px; }
+  .sidebar-section-label { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-dim); padding: 20px 24px 8px; }
+  .nav-item-custom {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 24px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+    background: none;
+    border: none;
+    text-align: left;
+  }
+  .nav-item-custom:hover { color: var(--text-primary); background: var(--bg-hover); }
+  .nav-item-custom.active { color: var(--gold-light); background: var(--gold-dim); }
+  .sidebar-footer { margin-top: auto; padding: 20px 24px; border-top: 1px solid var(--border-subtle); }
+  .user-card { display: flex; align-items: center; gap: 12px; }
+  .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--gold) 0%, #8b5e2a 100%); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: var(--bg-void); }
+  .user-name { font-size: 0.85rem; font-weight: 600; }
+  .user-role { font-size: 0.7rem; color: var(--text-dim); }
+
+  #main { margin-left: 260px; min-height: 100vh; }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 38px; height: 38px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .icon-btn:hover { border-color: var(--border-mid); color: var(--text-primary); }
+
+  .page { padding: 32px; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--text-primary); }
+  .page-subtitle { color: var(--text-muted); font-size: 0.9rem; margin-top: 6px; }
+
+  /* Structure Tree */
+  .tree-formation {
+    background: linear-gradient(135deg, #1a0f2e, #2d1b4e);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .tree-formation-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; }
+  .tree-formation-meta { font-size: 0.8rem; color: var(--text-muted); }
+
+  .tree-eval {
+    background: var(--gold-dim);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .tree-chapitre {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .tree-chapitre-header {
+    background: var(--bg-raised);
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .tree-chapitre-title { font-weight: 700; font-size: 1rem; }
+  .tree-chapitre-body { padding: 16px; display: none; }
+  .tree-chapitre-body.show { display: block; }
+
+  .tree-module {
+    background: var(--bg-deep);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin-bottom: 12px;
+  }
+  .tree-module-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .tree-module-title { font-weight: 600; font-size: 0.9rem; }
+  .tree-module-body { padding-left: 20px; margin-top: 12px; display: none; }
+  .tree-module-body.show { display: block; }
+
+  .tree-lecon {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    cursor: pointer;
+  }
+  .tree-lecon:last-child { border-bottom: none; }
+  .tree-lecon:hover { background: var(--bg-hover); border-radius: var(--radius-sm); }
+  .tree-lecon.completed { opacity: 0.6; }
+
+  .tree-cas-pratique {
+    background: var(--teal-dim);
+    border: 1px solid var(--teal);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold) 0%, #a07428 100%);
+    color: var(--bg-void);
+    border: none;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border-mid);
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .badge-quiz { background: var(--gold-dim); color: var(--gold); padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; }
+  .badge-eval { background: var(--gold-dim); color: var(--gold); padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; }
+  .badge-cas { background: var(--teal-dim); color: var(--teal); padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; }
+
+  #mobile-toggle {
+    display: none;
+    position: fixed; top: 14px; left: 14px;
+    z-index: 200;
+    background: var(--bg-card);
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    width: 40px; height: 40px;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 768px) {
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: translateX(0); }
+    #main { margin-left: 0; }
+    #mobile-toggle { display: flex; }
+    .page { padding: 20px; }
+    .page-title { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<button id="mobile-toggle" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">Learning<span>Academy</span></div>
+    <div class="logo-badge">E-Learning</div>
+  </div>
+  <div class="overflow-auto flex-grow-1">
+    <div class="sidebar-section-label">Principal</div>
+    <button class="nav-item-custom" onclick="window.location.href='dashboard.html'"><i class="bi bi-grid-1x2"></i> Tableau de bord</button>
+    <button class="nav-item-custom" onclick="window.location.href='formations.html'"><i class="bi bi-collection-play"></i> Mes cours</button>
+    <button class="nav-item-custom" onclick="window.location.href='formation.html'"><i class="bi bi-compass"></i> Explorer</button>
+    <button class="nav-item-custom" onclick="window.location.href='quiz.html'"><i class="bi bi-patch-question"></i> Quiz</button>
+    <div class="sidebar-section-label">Progression</div>
+    <button class="nav-item-custom active" onclick="window.location.href='sommaire.html'"><i class="bi bi-list-nested"></i> Sommaire</button>
+    <button class="nav-item-custom" onclick="window.location.href='certificats.html'"><i class="bi bi-award"></i> Certificats</button>
+    <button class="nav-item-custom" onclick="window.location.href='notes.html'"><i class="bi bi-pencil-square"></i> Mes notes</button>
+    <button class="nav-item-custom" onclick="window.location.href='ressources.html'"><i class="bi bi-folder"></i> Ressources</button>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar" id="userAvatar">JD</div>
+      <div>
+        <div class="user-name" id="userName">Chargement...</div>
+        <div class="user-role" id="userRole">Élève</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main id="main">
+  <div class="topbar">
+    <div class="topbar-actions">
+      <div class="icon-btn" onclick="window.location.href='../login.html';localStorage.clear();"><i class="bi bi-box-arrow-right"></i></div>
+      <div class="user-avatar" style="cursor:pointer" id="topbarAvatar">JD</div>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="mb-4">
+      <div class="page-title">Structure de la formation</div>
+      <p class="page-subtitle">Visualisez le plan complet et votre progression</p>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label fw-bold">Sélectionner une formation</label>
+      <select class="form-select" id="formationSelect" style="background: var(--bg-card); border: 1px solid var(--border-subtle); width: 300px;" onchange="loadSommaire()">
+        <option value="">-- Choisir une formation --</option>
+      </select>
+    </div>
+
+    <div id="sommaireContainer">
+      <div class="empty-state">
+        <i class="bi bi-list-nested"></i>
+        <p>Sélectionnez une formation pour voir sa structure</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../admin/config.js"></script>
+<script>
+  const token = localStorage.getItem('token');
+  if (!token) window.location.href = '../login.html';
+
+  let user = JSON.parse(localStorage.getItem('user') || '{}');
+  if (user.role !== 'eleve') {
+    localStorage.clear();
+    window.location.href = '../login.html';
+  }
+
+  const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+
+  const userInitial = (user.nom ? user.nom.charAt(0) : 'E').toUpperCase();
+  document.getElementById('userName').textContent = user.nom || 'Étudiant';
+  document.getElementById('userRole').textContent = 'Élève';
+  document.getElementById('userAvatar').textContent = userInitial;
+  document.getElementById('topbarAvatar').textContent = userInitial;
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+
+  let currentFormationId = null;
+  let completedLessons = [];
+
+  async function loadCompletedLessons() {
+    try {
+      const res = await fetch(API_URL + '/api/eleves/' + user.id + '/completed-lessons', { headers });
+      if (res.ok) {
+        const data = await res.json();
+        completedLessons = data.map(p => p.lecon_id);
+      }
+    } catch(e) { console.error(e); }
+  }
+
+  async function loadFormations() {
+    try {
+      const res = await fetch(API_URL + '/api/formations', { headers });
+      const formations = res.ok ? await res.json() : [];
+      const sel = document.getElementById('formationSelect');
+      sel.innerHTML = '<option value="">-- Choisir une formation --</option>' +
+        formations.map(f => `<option value="${f.id}">${escapeHtml(f.titre)}</option>`).join('');
+    } catch(e) { console.error(e); }
+  }
+
+  async function loadSommaire() {
+    currentFormationId = document.getElementById('formationSelect').value;
+    if (!currentFormationId) {
+      document.getElementById('sommaireContainer').innerHTML = `
+        <div class="empty-state">
+          <i class="bi bi-list-nested"></i>
+          <p>Sélectionnez une formation pour voir sa structure</p>
+        </div>`;
+      return;
+    }
+
+    await loadCompletedLessons();
+
+    try {
+      const res = await fetch(API_URL + '/api/sommaire/' + currentFormationId, { headers });
+      const sommaire = res.ok ? await res.json() : null;
+      if (sommaire) renderSommaire(sommaire);
+    } catch(e) {
+      console.error(e);
+    }
+  }
+
+  function renderSommaire(data) {
+    const container = document.getElementById('sommaireContainer');
+    
+    const quizDebut = data.evaluations?.find(q => q.type === 'debut');
+    const quizFin = data.evaluations?.find(q => q.type === 'fin');
+    
+    let html = `
+      <div class="tree-formation">
+        <div class="tree-formation-title"><i class="bi bi-book"></i> ${escapeHtml(data.formation.titre)}</div>
+        <div class="tree-formation-meta">${data.chapitres.length} chapitre(s)</div>
+      </div>
+
+      <!-- Évaluation initiale -->
+      <div class="tree-eval">
+        <div>
+          <i class="bi bi-clipboard-check"></i>
+          <strong>Évaluation initiale</strong>
+          <div style="font-size:0.75rem; color: var(--text-muted);">Quiz de positionnement — début de formation</div>
+        </div>
+        <span class="badge-eval">type: debut</span>
+        <button class="btn-gold" onclick="window.location.href='quiz.html?id=${quizDebut.id}&formation_id=${currentFormationId}'">
+          <i class="bi bi-play-fill"></i> Commencer
+        </button>
+      </div>
+    `;
+
+    // Chapitres
+    data.chapitres.forEach((ch, idx) => {
+      const chapitreCompleted = ch.modules?.every(m => 
+        m.lecons?.every(l => completedLessons.includes(l.id))
+      );
+      
+      html += `
+        <div class="tree-chapitre">
+          <div class="tree-chapitre-header" onclick="toggleChapitre(${idx})">
+            <div>
+              <i class="bi bi-folder"></i>
+              <span class="tree-chapitre-title">Chapitre ${idx + 1}: ${escapeHtml(ch.titre)}</span>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+              <span class="badge-quiz">${ch.modules?.length || 0} module(s)</span>
+              <i class="bi bi-chevron-down" id="chevron-${idx}"></i>
+            </div>
+          </div>
+          <div class="tree-chapitre-body" id="chapitre-body-${idx}">
+      `;
+
+      if (ch.modules) {
+        ch.modules.forEach((mod, midx) => {
+          const moduleCompleted = mod.lecons?.every(l => completedLessons.includes(l.id));
+          
+          html += `
+            <div class="tree-module">
+              <div class="tree-module-header" onclick="toggleModule(${idx}, ${midx})">
+                <div>
+                  <i class="bi bi-collection"></i>
+                  <span class="tree-module-title">Module ${mod.ordre}: ${escapeHtml(mod.titre)}</span>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                  <span class="badge-quiz">${mod.lecons?.length || 0} leçon(s)</span>
+                  <i class="bi bi-chevron-down" id="module-chevron-${idx}-${midx}"></i>
+                </div>
+              </div>
+              <div class="tree-module-body" id="module-body-${idx}-${midx}">
+          `;
+
+          if (mod.lecons) {
+            mod.lecons.forEach(lecon => {
+              const isCompleted = completedLessons.includes(lecon.id);
+              html += `
+                <div class="tree-lecon ${isCompleted ? 'completed' : ''}" onclick="window.location.href='lecon.html?formation_id=${currentFormationId}&lecon=${lecon.id}'">
+                  <i class="bi ${isCompleted ? 'bi-check-circle-fill' : 'bi-play-circle'}"></i>
+                  <span>${escapeHtml(lecon.titre)}</span>
+                  ${isCompleted ? '<span class="badge-quiz" style="background: var(--teal-dim); color: var(--teal);">✓ Terminée</span>' : ''}
+                </div>
+              `;
+            });
+          }
+
+          html += `</div></div>`;
+        });
+      }
+
+      // Cas pratique du chapitre
+      const casPratique = ch.quiz?.find(q => q.type === 'cas_pratique');
+      if (casPratique) {
+        html += `
+          <div class="tree-cas-pratique">
+            <div>
+              <i class="bi bi-tools"></i>
+              <strong>${escapeHtml(casPratique.titre)}</strong>
+              <div style="font-size:0.7rem; color: var(--text-muted);">${casPratique.cas_type === 'projet' ? 'Projet pratique' : 'Quiz à valider'}</div>
+            </div>
+            <span class="badge-cas">Cas pratique</span>
+            <button class="btn-gold" onclick="window.location.href='${casPratique.cas_type === 'projet' ? 'cas-pratique.html' : 'quiz.html'}?id=${casPratique.id}&formation_id=${currentFormationId}'">
+              <i class="bi bi-play-fill"></i> Démarrer
+            </button>
+          </div>
+        `;
+      }
+
+      html += `</div></div>`;
+    });
+
+    // Évaluation finale
+    html += `
+      <div class="tree-eval" style="background: var(--teal-dim); border-color: var(--teal);">
+        <div>
+          <i class="bi bi-patch-check"></i>
+          <strong>Évaluation finale</strong>
+          <div style="font-size:0.75rem; color: var(--text-muted);">Quiz final ou Projet pratique de fin de formation</div>
+        </div>
+        <span class="badge-eval">type: fin</span>
+        ${quizFin ? `
+          <button class="btn-gold" onclick="window.location.href='quiz.html?id=${quizFin.id}&formation_id=${currentFormationId}'">
+            <i class="bi bi-play-fill"></i> Commencer
+          </button>
+        ` : `
+          <button class="btn-outline" onclick="window.location.href='cas-pratique.html?formation_id=${currentFormationId}&final=true'">
+            <i class="bi bi-play-fill"></i> Projet final
+          </button>
+        `}
+      </div>
+
+      <!-- Attestation -->
+      <div class="tree-formation" style="background: linear-gradient(135deg, #1a1508, #3a2a10); margin-top: 20px;">
+        <div>
+          <i class="bi bi-award"></i>
+          <strong>Attestation de formation</strong>
+          <div style="font-size:0.75rem; color: var(--text-muted);">Générée automatiquement après validation complète</div>
+        </div>
+        <span class="badge-quiz" style="background: var(--gold-dim);">AUTO</span>
+      </div>
+    `;
+
+    container.innerHTML = html;
+  }
+
+  function toggleChapitre(idx) {
+    const body = document.getElementById(`chapitre-body-${idx}`);
+    const chevron = document.getElementById(`chevron-${idx}`);
+    if (body.classList.contains('show')) {
+      body.classList.remove('show');
+      chevron.className = 'bi bi-chevron-down';
+    } else {
+      body.classList.add('show');
+      chevron.className = 'bi bi-chevron-up';
+    }
+  }
+
+  function toggleModule(chapIdx, modIdx) {
+    const body = document.getElementById(`module-body-${chapIdx}-${modIdx}`);
+    const chevron = document.getElementById(`module-chevron-${chapIdx}-${modIdx}`);
+    if (body.classList.contains('show')) {
+      body.classList.remove('show');
+      chevron.className = 'bi bi-chevron-down';
+    } else {
+      body.classList.add('show');
+      chevron.className = 'bi bi-chevron-up';
+    }
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+  }
+
+  loadFormations();
+</script>
+<script src="../chatbot.js"></script>
+</body>
+</html>

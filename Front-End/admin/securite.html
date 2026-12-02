@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sécurité | Learning Academy Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1a3a6b;
+      --primary-dark: #0d2144;
+      --gold: #c9a84c;
+      --bg: #f4f6fb;
+      --border: #e0e0e0;
+      --muted: #6c757d;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); }
+    .navbar { background: white; border-bottom: 1px solid var(--border); }
+    .navbar-brand { font-weight: 900; color: var(--primary) !important; }
+    .page-header { background: white; border-bottom: 1px solid var(--border); padding: 20px 0; margin-bottom: 24px; }
+    .card-custom { background: white; border-radius: 12px; border: 1px solid var(--border); padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .card-danger { border-left: 4px solid #dc3545; }
+    .card-warning { border-left: 4px solid #ffc107; }
+    .card-success { border-left: 4px solid #28a745; }
+    .btn-primary-custom { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none; padding: 10px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .btn-primary-custom:hover { color: white; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(26,58,107,0.2); }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,58,107,0.1); }
+    .admin-card { background: #f8f9fc; border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; margin-bottom: 12px; display: flex; align-items: center; gap: 16px; }
+    .admin-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1rem; flex-shrink: 0; }
+    .section-title { font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--gold); display: flex; align-items: center; gap: 8px; }
+    .alert-box { border-radius: 10px; margin-bottom: 16px; display: none; }
+    .strength-bar { height: 6px; border-radius: 3px; background: #e0e0e0; margin-top: 6px; }
+    .strength-fill { height: 100%; border-radius: 3px; transition: all 0.3s; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container-fluid px-3 px-lg-4">
+    <a class="navbar-brand" href="dashboard.html"><i class="bi bi-book"></i> Learning <span style="color:var(--gold)">Academy</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navAdmin">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navAdmin">
+      <ul class="navbar-nav ms-auto gap-2">
+        <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link active" href="securite.html"><i class="bi bi-shield-lock"></i> Sécurité</a></li>
+        <li class="nav-item"><a class="nav-link" href="../login.html" onclick="localStorage.clear();return true;"><i class="bi bi-box-arrow-right"></i> Déconnecter</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container-fluid px-3 px-lg-4">
+    <h1 style="font-size:1.5rem;font-weight:700;margin:0;color:#dc3545">
+      <i class="bi bi-shield-lock"></i> Sécurité — Comptes Administrateurs
+    </h1>
+    <p class="text-muted mb-0" style="font-size:0.875rem">Gérez les identifiants et mots de passe des 3 administrateurs</p>
+  </div>
+</div>
+
+<main class="container-fluid px-3 px-lg-4 mb-5">
+
+  <div id="alertBox" class="alert alert-dismissible fade show alert-box" role="alert">
+    <span id="alertMsg"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Liste admins -->
+    <div class="col-lg-5">
+      <div class="card-custom">
+        <div class="section-title"><i class="bi bi-people"></i> Administrateurs</div>
+        <div id="adminList">
+          <div class="text-center text-muted py-3">Chargement...</div>
+        </div>
+      </div>
+
+      <!-- Info sécurité -->
+      <div class="card-custom card-warning">
+        <div style="font-weight:700;margin-bottom:8px;color:#856404"><i class="bi bi-exclamation-triangle"></i> Règles de sécurité</div>
+        <ul style="font-size:0.875rem;color:#856404;margin:0;padding-left:20px">
+          <li>PIN minimum 6 caractères</li>
+          <li>Changez vos PINs régulièrement</li>
+          <li>Ne partagez jamais vos identifiants</li>
+          <li>Déconnectez-vous après chaque session</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Formulaire modification -->
+    <div class="col-lg-7">
+
+      <!-- Modifier identifiant -->
+      <div class="card-custom card-success">
+        <div class="section-title"><i class="bi bi-person-badge"></i> Modifier l'identifiant</div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Admin à modifier</label>
+            <select class="form-select" id="adminSelectIdent">
+              <option value="">-- Choisir un admin --</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Nouvel identifiant</label>
+            <input type="text" class="form-control" id="newIdentifiant" placeholder="Nouvel identifiant">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-bold">PIN actuel (confirmation)</label>
+            <input type="password" class="form-control" id="pinConfirmIdent" placeholder="Votre PIN actuel pour confirmer">
+          </div>
+          <div class="col-12">
+            <button class="btn-primary-custom" onclick="modifierIdentifiant()">
+              <i class="bi bi-check-lg me-2"></i>Modifier l'identifiant
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modifier PIN -->
+      <div class="card-custom card-danger">
+        <div class="section-title" style="border-color:#dc3545"><i class="bi bi-key"></i> Modifier le PIN / Mot de passe</div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Admin à modifier</label>
+            <select class="form-select" id="adminSelectPin">
+              <option value="">-- Choisir un admin --</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold">PIN actuel</label>
+            <input type="password" class="form-control" id="ancienPin" placeholder="PIN actuel">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Nouveau PIN</label>
+            <input type="password" class="form-control" id="nouveauPin" placeholder="8 à 12 chiffres" inputmode="numeric" maxlength="12" oninput="checkStrength()">
+            <div class="strength-bar"><div class="strength-fill" id="strengthFill" style="width:0%"></div></div>
+            <small id="strengthText" class="text-muted"></small>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Confirmer nouveau PIN</label>
+            <input type="password" class="form-control" id="confirmerPin" placeholder="Confirmer le PIN">
+          </div>
+          <div class="col-12">
+            <button class="btn-primary-custom" style="background:linear-gradient(135deg,#dc3545,#a71d2a)" onclick="modifierPin()">
+              <i class="bi bi-key me-2"></i>Modifier le PIN
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modifier email -->
+      <div class="card-custom">
+        <div class="section-title"><i class="bi bi-envelope"></i> Modifier l'email</div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Admin à modifier</label>
+            <select class="form-select" id="adminSelectEmail">
+              <option value="">-- Choisir un admin --</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Nouvel email</label>
+            <input type="email" class="form-control" id="newEmail" placeholder="nouveau@email.com">
+          </div>
+          <div class="col-12">
+            <button class="btn-primary-custom" onclick="modifierEmail()">
+              <i class="bi bi-check-lg me-2"></i>Modifier l'email
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="config.js"></script>
+<script>
+const token = localStorage.getItem('token');
+if (!token) window.location.href = '../login.html';
+
+const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+let admins = [];
+
+function showAlert(msg, type = 'danger') {
+  const box = document.getElementById('alertBox');
+  box.className = `alert alert-${type} alert-dismissible fade show alert-box`;
+  document.getElementById('alertMsg').textContent = msg;
+  box.style.display = 'block';
+  setTimeout(() => box.style.display = 'none', 5000);
+}
+
+async function loadAdmins() {
+  try {
+    const res = await fetch(API_URL + '/api/auth/admins', { headers });
+    admins = res.ok ? await res.json() : [];
+    renderAdmins();
+    populateSelects();
+  } catch(e) { console.error(e); }
+}
+
+function renderAdmins() {
+  const list = document.getElementById('adminList');
+  if (!admins.length) {
+    list.innerHTML = '<p class="text-muted">Aucun admin trouvé</p>';
+    return;
+  }
+  list.innerHTML = admins.map(a => `
+    <div class="admin-card">
+      <div class="admin-avatar">${(a.nom || a.identifiant).slice(0,2).toUpperCase()}</div>
+      <div style="flex:1">
+        <div style="font-weight:700">${a.nom || a.identifiant}</div>
+        <div style="font-size:0.82rem;color:var(--muted)">@${a.identifiant}</div>
+        <div style="font-size:0.82rem;color:var(--muted)">${a.email || 'Pas d\'email'}</div>
+      </div>
+      <span class="badge bg-danger" style="font-size:0.75rem">Admin</span>
+    </div>
+  `).join('');
+}
+
+function populateSelects() {
+  const options = '<option value="">-- Choisir --</option>' +
+    admins.map(a => `<option value="${a.id}">${a.nom || a.identifiant} (@${a.identifiant})</option>`).join('');
+  document.getElementById('adminSelectIdent').innerHTML = options;
+  document.getElementById('adminSelectPin').innerHTML = options;
+  document.getElementById('adminSelectEmail').innerHTML = options;
+}
+
+function checkStrength() {
+  const pin = document.getElementById('nouveauPin').value;
+  const fill = document.getElementById('strengthFill');
+  const text = document.getElementById('strengthText');
+  let strength = 0;
+  if (pin.length >= 6) strength++;
+  if (pin.length >= 8) strength++;
+  if (/[A-Z]/.test(pin)) strength++;
+  if (/[0-9]/.test(pin)) strength++;
+  if (/[^A-Za-z0-9]/.test(pin)) strength++;
+
+  const colors = ['#dc3545', '#fd7e14', '#ffc107', '#20c997', '#28a745'];
+  const labels = ['Très faible', 'Faible', 'Moyen', 'Fort', 'Très fort'];
+  fill.style.width = (strength * 20) + '%';
+  fill.style.background = colors[strength - 1] || '#e0e0e0';
+  text.textContent = strength > 0 ? labels[strength - 1] : '';
+  text.style.color = colors[strength - 1] || '#6c757d';
+}
+
+async function modifierIdentifiant() {
+  const adminId = document.getElementById('adminSelectIdent').value;
+  const newId = document.getElementById('newIdentifiant').value.trim();
+  const pin = document.getElementById('pinConfirmIdent').value.trim();
+
+  if (!adminId || !newId || !pin) { showAlert('Tous les champs sont requis'); return; }
+
+  try {
+    const res = await fetch(API_URL + '/api/auth/admin/' + adminId + '/identifiant', {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify({ nouvel_identifiant: newId, pin_confirmation: pin })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showAlert('✅ Identifiant modifié avec succès', 'success');
+      document.getElementById('newIdentifiant').value = '';
+      document.getElementById('pinConfirmIdent').value = '';
+      await loadAdmins();
+    } else {
+      showAlert('Erreur: ' + (data.message || 'Modification échouée'));
+    }
+  } catch(e) { showAlert('Erreur: ' + e.message); }
+}
+
+async function modifierPin() {
+  const adminId = document.getElementById('adminSelectPin').value;
+  const ancien = document.getElementById('ancienPin').value.trim();
+  const nouveau = document.getElementById('nouveauPin').value.trim();
+  const confirmer = document.getElementById('confirmerPin').value.trim();
+
+  if (!adminId || !ancien || !nouveau || !confirmer) { showAlert('Tous les champs sont requis'); return; }
+  if (nouveau !== confirmer) { showAlert('Les PINs ne correspondent pas'); return; }
+  if (!/^\d{8,12}$/.test(nouveau)) { showAlert('Le PIN administrateur doit contenir de 8 à 12 chiffres'); return; }
+
+  try {
+    const res = await fetch(API_URL + '/api/auth/admin/' + adminId + '/pin', {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify({ ancien_pin: ancien, nouveau_pin: nouveau })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showAlert('✅ PIN modifié avec succès', 'success');
+      document.getElementById('ancienPin').value = '';
+      document.getElementById('nouveauPin').value = '';
+      document.getElementById('confirmerPin').value = '';
+      document.getElementById('strengthFill').style.width = '0%';
+      document.getElementById('strengthText').textContent = '';
+    } else {
+      showAlert('Erreur: ' + (data.message || 'Modification échouée'));
+    }
+  } catch(e) { showAlert('Erreur: ' + e.message); }
+}
+
+async function modifierEmail() {
+  const adminId = document.getElementById('adminSelectEmail').value;
+  const email = document.getElementById('newEmail').value.trim();
+
+  if (!adminId || !email) { showAlert('Tous les champs sont requis'); return; }
+
+  try {
+    const res = await fetch(API_URL + '/api/auth/admin/' + adminId + '/email', {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify({ email })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showAlert('✅ Email modifié avec succès', 'success');
+      document.getElementById('newEmail').value = '';
+      await loadAdmins();
+    } else {
+      showAlert('Erreur: ' + (data.message || 'Modification échouée'));
+    }
+  } catch(e) { showAlert('Erreur: ' + e.message); }
+}
+
+loadAdmins();
+</script>
+</body>
+</html>

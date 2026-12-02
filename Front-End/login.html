@@ -247,144 +247,156 @@
 </head>
 <body>
 
-<div class="login-wrapper">
+  <div class="login-wrapper">
 
-  <!-- Gauche -->
-  <div class="login-left">
-    <div class="logo-text">Learning<br><span>Academy</span></div>
-    <div class="logo-sub">learning-academy.re</div>
-    <div class="logo-divider"></div>
-    <p class="logo-desc">Votre plateforme de formation professionnelle en ligne. Apprenez à votre rythme.</p>
-    <div class="stats-row">
-      <div class="stat-item">
-        <div class="stat-number">191</div>
-        <div class="stat-label">Formations</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-number">651</div>
-        <div class="stat-label">Leçons</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-number">210</div>
-        <div class="stat-label">Quiz</div>
+    <!-- Gauche -->
+    <div class="login-left">
+      <div class="logo-text">Learning<br><span>Academy</span></div>
+      <div class="logo-sub">learning-academy.re</div>
+      <div class="logo-divider"></div>
+      <p class="logo-desc">Votre plateforme de formation professionnelle en ligne. Apprenez à votre rythme.</p>
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-number">191</div>
+          <div class="stat-label">Formations</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">651</div>
+          <div class="stat-label">Leçons</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">210</div>
+          <div class="stat-label">Quiz</div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- Droite -->
-  <div class="login-right">
-    <div class="login-title">Bienvenue 👋</div>
-    <p class="login-subtitle">Connectez-vous avec vos identifiants</p>
+    <!-- Droite -->
+    <div class="login-right">
+      <div class="login-title">Bienvenue 👋</div>
+      <p class="login-subtitle">Connectez-vous avec vos identifiants</p>
 
-    <div class="alert-custom alert-error" id="alert-error">
-      <i class="bi bi-exclamation-circle me-2"></i>
-      <span id="error-msg">Identifiant ou PIN incorrect</span>
-    </div>
+      <div class="alert-custom alert-error" id="alert-error">
+        <i class="bi bi-exclamation-circle me-2"></i>
+        <span id="error-msg">Identifiant ou PIN incorrect</span>
+      </div>
 
-    <div class="alert-custom alert-success" id="alert-success">
-      <i class="bi bi-check-circle me-2"></i>
-      Connexion réussie ! Redirection...
-    </div>
+      <div class="alert-custom alert-success" id="alert-success">
+        <i class="bi bi-check-circle me-2"></i>
+        Connexion réussie ! Redirection...
+      </div>
 
-    <div>
-      <label class="form-label">Identifiant ou Email</label>
-      <div class="input-group-custom">
-        <i class="bi bi-person input-icon"></i>
-        <input type="text" class="form-control-custom" id="identifiant"
+      <div>
+        <label class="form-label">Identifiant ou Email</label>
+        <div class="input-group-custom">
+          <i class="bi bi-person input-icon"></i>
+          <input type="text" class="form-control-custom" id="identifiant"
           placeholder="Votre identifiant" autocomplete="off">
-      </div>
+        </div>
 
-      <label class="form-label">PIN / Mot de passe</label>
-      <div class="input-group-custom">
-        <i class="bi bi-lock input-icon"></i>
-        <input type="password" class="form-control-custom" id="pin"
+        <label class="form-label">PIN / Mot de passe</label>
+        <div class="input-group-custom">
+          <i class="bi bi-lock input-icon"></i>
+          <input type="password" class="form-control-custom" id="pin"
           placeholder="Votre PIN ou mot de passe">
+        </div>
+
+        <button class="btn-login" id="btn-login" onclick="login()">
+          <span id="btn-text"><i class="bi bi-box-arrow-in-right me-2"></i>Se connecter</span>
+          <span id="btn-loading" style="display:none">
+            <span class="spinner-border spinner-border-sm me-2"></span>Connexion...
+          </span>
+        </button>
       </div>
 
-      <button class="btn-login" id="btn-login" onclick="login()">
-        <span id="btn-text"><i class="bi bi-box-arrow-in-right me-2"></i>Se connecter</span>
-        <span id="btn-loading" style="display:none">
-          <span class="spinner-border spinner-border-sm me-2"></span>Connexion...
-        </span>
-      </button>
+      <p class="footer-note">
+        <i class="bi bi-shield-lock me-1"></i>
+        Accès réservé aux membres — Contactez un administrateur
+      </p>
+
+      <div style="text-align:center;margin-top:20px;padding-top:16px;border-top:1px solid #e0e0e0">
+        <p style="font-size:0.8rem;color:#666;margin-bottom:10px"><strong>Administrateur ?</strong></p>
+        <a href="admin/login.html" style="display:inline-block;background:linear-gradient(135deg,#1a3a6b,#0d2144);color:white;padding:10px 24px;border-radius:8px;text-decoration:none;font-weight:600;font-size:0.85rem;transition:all 0.2s" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 16px rgba(26,58,107,0.3)'" onmouseout="this.style.transform='none';this.style.boxShadow='none'">
+          <i class="bi bi-lock me-1"></i>Espace Admin
+        </a>
+      </div>
     </div>
 
-    <p class="footer-note">
-      <i class="bi bi-shield-lock me-1"></i>
-      Accès réservé aux membres — Contactez un administrateur
-    </p>
   </div>
 
-</div>
-
-<script>
-async function login() {
-  const identifiant = document.getElementById('identifiant').value.trim();
-  const pin = document.getElementById('pin').value.trim();
-  const btn = document.getElementById('btn-login');
-  const alertError = document.getElementById('alert-error');
-  const alertSuccess = document.getElementById('alert-success');
+  <script>
+    async function login() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      const identifiant = document.getElementById('identifiant').value.trim();
+      const pin = document.getElementById('pin').value.trim();
+      const btn = document.getElementById('btn-login');
+      const alertError = document.getElementById('alert-error');
+      const alertSuccess = document.getElementById('alert-success');
 
   // Reset
-  alertError.style.display = 'none';
-  alertSuccess.style.display = 'none';
+      alertError.style.display = 'none';
+      alertSuccess.style.display = 'none';
 
-  if (!identifiant || !pin) {
-    document.getElementById('error-msg').textContent = 'Veuillez remplir tous les champs';
-    alertError.style.display = 'block';
-    return;
-  }
+      if (!identifiant || !pin) {
+        document.getElementById('error-msg').textContent = 'Veuillez remplir tous les champs';
+        alertError.style.display = 'block';
+        return;
+      }
 
   // Loading
-  btn.disabled = true;
-  document.getElementById('btn-text').style.display = 'none';
-  document.getElementById('btn-loading').style.display = 'inline';
+      btn.disabled = true;
+      document.getElementById('btn-text').style.display = 'none';
+      document.getElementById('btn-loading').style.display = 'inline';
 
-  try {
-    const response = await fetch('http://localhost:3000/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifiant, pin })
-    });
+      try {
+        const apiBase = window.LEARNING_API_URL || (['localhost', '127.0.0.1', '::1'].includes(location.hostname)
+          ? `${location.protocol}//${location.hostname}:3000`
+          : location.origin);
+        const response = await fetch(`${apiBase}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifiant, pin })
+        });
 
-    const data = await response.json();
+        const data = await response.json();
 
-    if (response.ok) {
+        if (response.ok) {
       // Sauvegarder le token
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user', JSON.stringify(data.user));
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('user', JSON.stringify(data.user));
 
-      alertSuccess.style.display = 'block';
+          alertSuccess.style.display = 'block';
 
       // Redirection selon le rôle
-      setTimeout(() => {
-        if (data.user.role === 'admin') {
-          window.location.href = 'admin/dashboard.html';
-        } else {
-          window.location.href = 'eleve/dashboard.html';
-        }
-      }, 1000);
+          setTimeout(() => {
+            if (data.user.role === 'admin') {
+              window.location.href = 'admin/dashboard.html';
+            } else {
+              window.location.href = 'eleve/dashboard.html';
+            }
+          }, 1000);
 
-    } else {
-      document.getElementById('error-msg').textContent = data.message;
-      alertError.style.display = 'block';
+        } else {
+          document.getElementById('error-msg').textContent = data.message;
+          alertError.style.display = 'block';
+        }
+
+      } catch (err) {
+        document.getElementById('error-msg').textContent = 'Impossible de contacter le serveur';
+        alertError.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        document.getElementById('btn-text').style.display = 'inline';
+        document.getElementById('btn-loading').style.display = 'none';
+      }
     }
 
-  } catch (err) {
-    document.getElementById('error-msg').textContent = 'Impossible de contacter le serveur';
-    alertError.style.display = 'block';
-  } finally {
-    btn.disabled = false;
-    document.getElementById('btn-text').style.display = 'inline';
-    document.getElementById('btn-loading').style.display = 'none';
-  }
-}
-
 // Login avec touche Entrée
-document.addEventListener('keypress', (e) => {
-  if (e.key === 'Enter') login();
-});
-</script>
-<script src="chatbot.js"></script>
+    document.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') login();
+    });
+  </script>
+  <script src="chatbot.js"></script>
 </body>
 </html>

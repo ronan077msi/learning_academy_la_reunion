@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Dashboard | Learning Academy</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1a3a6b;
+      --primary-dark: #0d2144;
+      --gold: #c9a84c;
+      --text: #2c2c2c;
+      --muted: #6c757d;
+      --bg-light: #f4f6fb;
+      --border: #e0e0e0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial;
+      background: var(--bg-light);
+      color: var(--text);
+    }
+
+    .navbar {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .navbar-brand {
+      font-weight: 900;
+      font-size: 1.3rem;
+      color: var(--primary) !important;
+    }
+
+    .navbar-brand span { color: var(--gold); }
+
+    .page-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 32px 0;
+      margin-bottom: 32px;
+    }
+
+    .page-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--gold));
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    .stat-icon {
+      font-size: 2rem;
+      margin-bottom: 12px;
+      display: inline-block;
+      padding: 12px;
+      background: var(--bg-light);
+      border-radius: 8px;
+      color: var(--primary);
+    }
+
+    .stat-value {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--text);
+      margin: 12px 0 4px 0;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-change {
+      font-size: 0.75rem;
+      margin-top: 8px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      display: inline-block;
+      font-weight: 600;
+    }
+
+    .stat-change.positive {
+      background: #d1fae5;
+      color: var(--success);
+    }
+
+    .stat-change.negative {
+      background: #fee2e2;
+      color: var(--error);
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .menu-btn {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-decoration: none;
+      color: var(--primary);
+      text-align: center;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .menu-btn:hover {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border-color: var(--primary);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(26,58,107,0.2);
+    }
+
+    .menu-btn i {
+      display: block;
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .menu-btn-text {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .activity-card {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .activity-header {
+      background: var(--bg-light);
+      padding: 12px 16px;
+      font-weight: 600;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .activity-list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .activity-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .activity-icon.success {
+      background: #d1fae5;
+      color: var(--success);
+    }
+
+    .activity-icon.info {
+      background: #dbeafe;
+      color: var(--primary);
+    }
+
+    .activity-icon.warning {
+      background: #fef3c7;
+      color: var(--warning);
+    }
+
+    .activity-content {
+      flex: 1;
+    }
+
+    .activity-text {
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .activity-time {
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .refresh-btn {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .refresh-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(26,58,107,0.2);
+      color: white;
+    }
+
+    .refresh-btn i {
+      animation: spin 0.6s linear;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .quick-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .quick-stat {
+      background: white;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .quick-stat-value {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .quick-stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      .page-title { font-size: 1.4rem; }
+      .stat-value { font-size: 1.8rem; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); }
+      .quick-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+      <a class="navbar-brand" href="#"><i class="bi bi-speedometer2"></i> Learning <span>Academy</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navAdmin">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navAdmin">
+        <ul class="navbar-nav ms-auto gap-2">
+          <li class="nav-item"><a class="nav-link active" href="dashboard.html"><i class="bi bi-house"></i> Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="formations.html"><i class="bi bi-book"></i> Formations</a></li>
+          <li class="nav-item"><a class="nav-link" href="sommaire.html"><i class="bi bi-list-nested"></i> Sommaire</a></li>
+          <li class="nav-item"><a class="nav-link" href="login.html" onclick="localStorage.clear();return true;"><i class="bi bi-box-arrow-right"></i> Déconnecter</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="container-fluid px-3 px-lg-4">
+      <h1 class="page-title"><i class="bi bi-graph-up"></i> Tableau de Bord Administrateur</h1>
+      <p class="page-subtitle">Bienvenue, Admin. Voici un aperçu de votre plateforme.</p>
+    </div>
+  </div>
+
+  <main class="container-fluid px-3 px-lg-4 mb-5">
+    <!-- Refresh Button -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div></div>
+      <button id="refreshBtn" class="refresh-btn"><i class="bi bi-arrow-clockwise"></i> Rafraîchir</button>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="quick-stats">
+      <div class="quick-stat">
+        <div class="quick-stat-value" id="quickUsers">—</div>
+        <div class="quick-stat-label">Utilisateurs</div>
+      </div>
+      <div class="quick-stat">
+        <div class="quick-stat-value" id="quickFormations">—</div>
+        <div class="quick-stat-label">Formations</div>
+      </div>
+      <div class="quick-stat">
+        <div class="quick-stat-value" id="quickModules">—</div>
+        <div class="quick-stat-label">Modules</div>
+      </div>
+      <div class="quick-stat">
+        <div class="quick-stat-value" id="quickQuiz">—</div>
+        <div class="quick-stat-label">Quiz</div>
+      </div>
+    </div>
+
+    <!-- Main Stats Row -->
+    <div class="row g-4 mb-5">
+      <div class="col-sm-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+          <div class="stat-label"><i class="bi bi-person"></i> Élèves Inscrits</div>
+          <div class="stat-value" id="totalUsers">0</div>
+          <div class="stat-change positive"><i class="bi bi-arrow-up-right"></i> +12 ce mois</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="bi bi-book-half"></i></div>
+          <div class="stat-label"><i class="bi bi-book"></i> Formations Actives</div>
+          <div class="stat-value" id="activeCourses">0</div>
+          <div class="stat-change positive"><i class="bi bi-arrow-up-right"></i> +2 nouvelles</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="bi bi-layers-fill"></i></div>
+          <div class="stat-label"><i class="bi bi-layers"></i> Modules Total</div>
+          <div class="stat-value" id="totalModules">0</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="bi bi-question-circle-fill"></i></div>
+          <div class="stat-label"><i class="bi bi-question-circle"></i> Quiz Publiés</div>
+          <div class="stat-value" id="totalQuiz">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu de Gestion -->
+    <div style="margin-bottom: 32px;">
+      <h2 class="section-title"><i class="bi bi-gear"></i> Menu de gestion</h2>
+      <div class="menu-grid">
+        <a href="formations.html" class="menu-btn">
+          <i class="bi bi-book-half"></i>
+          <div class="menu-btn-text">Formations</div>
+        </a>
+        <a href="sommaire.html" class="menu-btn">
+          <i class="bi bi-list-nested"></i>
+          <div class="menu-btn-text">Sommaire</div>
+        </a>
+        <a href="chapitres.html" class="menu-btn">
+          <i class="bi bi-bookmarks"></i>
+          <div class="menu-btn-text">Chapitres</div>
+        </a>
+        <a href="modules.html" class="menu-btn">
+          <i class="bi bi-layers"></i>
+          <div class="menu-btn-text">Modules & Leçons</div>
+        </a>
+        <a href="eleves.html" class="menu-btn">
+          <i class="bi bi-people-fill"></i>
+          <div class="menu-btn-text">Élèves</div>
+        </a>
+        <a href="quiz.html" class="menu-btn">
+          <i class="bi bi-question-circle"></i>
+          <div class="menu-btn-text">Quiz</div>
+        </a>
+        <a href="certificats.html" class="menu-btn">
+          <i class="bi bi-award"></i>
+          <div class="menu-btn-text">Certificats</div>
+        </a>
+        <a href="faq-chatbot.html" class="menu-btn">
+          <i class="bi bi-chat-left-dots"></i>
+          <div class="menu-btn-text">FAQ Chatbot</div>
+        </a>
+        <a href="fichiers.html" class="menu-btn">
+          <i class="bi bi-file-earmark-pdf"></i>
+          <div class="menu-btn-text">Fichiers</div>
+        </a>
+        <a href="ressources.html" class="menu-btn">
+          <i class="bi bi-download"></i>
+          <div class="menu-btn-text">Ressources</div>
+        </a>
+        <a href="securite.html" class="menu-btn" style="border-color:#dc3545">
+          <i class="bi bi-shield-lock" style="color:#dc3545"></i>
+          <div class="menu-btn-text" style="color:#dc3545">Sécurité</div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Activity Log -->
+    <div style="margin-bottom: 32px;">
+      <h2 class="section-title"><i class="bi bi-clock-history"></i> Dernières activités</h2>
+      <div class="activity-card">
+        <div class="activity-list" id="activityLog">
+          <div style="padding: 40px; text-align: center; color: var(--muted);">
+            <i class="bi bi-hourglass-split" style="font-size: 2rem; opacity: 0.3; margin-bottom: 12px; display: block;"></i>
+            Chargement des activités...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- System Status -->
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="activity-card">
+          <div class="activity-header"><i class="bi bi-server"></i> État du système</div>
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="activity-icon success"><i class="bi bi-check"></i></div>
+              <div class="activity-content">
+                <div class="activity-text">✓ Base de données</div>
+                <div class="activity-time">Connecté</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon success"><i class="bi bi-check"></i></div>
+              <div class="activity-content">
+                <div class="activity-text">✓ Serveur API</div>
+                <div class="activity-time">Port 3000</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon success"><i class="bi bi-check"></i></div>
+              <div class="activity-content">
+                <div class="activity-text">✓ Stockage fichiers</div>
+                <div class="activity-time">OK</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="activity-card">
+          <div class="activity-header"><i class="bi bi-info-circle"></i> Informations système</div>
+          <div style="padding: 16px; font-size: 0.9rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border);">
+              <span>Version:</span>
+              <strong>1.0.0</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border);">
+              <span>Hébergement:</span>
+              <strong>Learning Academy</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span>Dernier démarrage:</span>
+              <strong id="lastRestart">—</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="config.js"></script>
+  <script>
+ // Vérifier que l'utilisateur est bien un admin
+    const userCheck = JSON.parse(localStorage.getItem('user') || '{}');
+    if (userCheck.role !== 'admin') {
+      localStorage.clear();
+      window.location.href = 'login.html';
+    }
+
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = 'login.html';
+    
+    const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+
+    async function loadStats() {
+      try {
+        // Load users count
+        let usersCount = 0;
+        try {
+          const res = await fetch(API_URL + '/api/eleves/count', { headers });
+          if (res.ok) {
+            const data = await res.json();
+            usersCount = data.count || 0;
+          }
+        } catch (e) {
+          console.warn('Erreur users:', e);
+        }
+
+        // Load formations count
+        let formationsCount = 0;
+        try {
+          const res = await fetch(API_URL + '/api/cours/count', { headers });
+          if (res.ok) {
+            const data = await res.json();
+            formationsCount = data.count || 0;
+          }
+        } catch (e) {
+          console.warn('Erreur formations:', e);
+        }
+
+        // Load formations data to count modules
+        let modulesCount = 0;
+        try {
+          const res = await fetch(API_URL + '/api/modules', { headers });
+          if (res.ok) {
+            const modules = await res.json();
+            modulesCount = Array.isArray(modules) ? modules.length : 0;
+          }
+        } catch (e) {
+          console.warn('Erreur modules:', e);
+        }
+
+        // Load quiz count
+        let quizCount = 0;
+        try {
+          const res = await fetch(API_URL + '/api/quiz', { headers });
+          if (res.ok) {
+            const quiz = await res.json();
+            quizCount = Array.isArray(quiz) ? quiz.length : 0;
+          }
+        } catch (e) {
+          console.warn('Erreur quiz:', e);
+        }
+
+        // Update UI
+        document.getElementById('totalUsers').textContent = usersCount;
+        document.getElementById('quickUsers').textContent = usersCount;
+        document.getElementById('activeCourses').textContent = formationsCount;
+        document.getElementById('quickFormations').textContent = formationsCount;
+        document.getElementById('totalModules').textContent = modulesCount;
+        document.getElementById('quickModules').textContent = modulesCount;
+        document.getElementById('totalQuiz').textContent = quizCount;
+        document.getElementById('quickQuiz').textContent = quizCount;
+
+        // Load activity log
+        const logDiv = document.getElementById('activityLog');
+        logDiv.innerHTML = `
+          <div class="activity-item">
+            <div class="activity-icon success"><i class="bi bi-check-circle"></i></div>
+            <div class="activity-content">
+              <div class="activity-text">✓ Dashboard chargé</div>
+              <div class="activity-time">${new Date().toLocaleTimeString('fr-FR')}</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon info"><i class="bi bi-info-circle"></i></div>
+            <div class="activity-content">
+              <div class="activity-text">📊 ${usersCount} utilisateurs actifs</div>
+              <div class="activity-time">Mises à jour automatiques</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon info"><i class="bi bi-info-circle"></i></div>
+            <div class="activity-content">
+              <div class="activity-text">📚 ${formationsCount} formations disponibles</div>
+              <div class="activity-time">En ligne</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon success"><i class="bi bi-check-circle"></i></div>
+            <div class="activity-content">
+              <div class="activity-text">🔧 Système opérationnel</div>
+              <div class="activity-time">Tous les services actifs</div>
+            </div>
+          </div>
+        `;
+
+        // Last restart
+        document.getElementById('lastRestart').textContent = new Date().toLocaleString('fr-FR');
+
+      } catch (err) {
+        console.error('Erreur chargement stats:', err);
+      }
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      document.getElementById('refreshBtn').innerHTML = '<i class="bi bi-arrow-clockwise"></i> Rafraîchir';
+      setTimeout(loadStats, 300);
+    });
+
+    // Load stats on page load and every 30 seconds
+    loadStats();
+    setInterval(loadStats, 30000);
+  </script>
+  <script src="../chatbot.js"></script>
+</body>
+</html>

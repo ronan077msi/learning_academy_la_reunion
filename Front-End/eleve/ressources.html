@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ressources | Learning Academy</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #0a0a0f; --bg-deep: #0f0f18; --bg-card: #14141f;
+    --bg-raised: #1a1a2a; --bg-hover: #20202f;
+    --border-subtle: rgba(255,255,255,0.06); --border-mid: rgba(255,255,255,0.12);
+    --gold: #c9a84c; --gold-light: #e2c97e; --gold-dim: rgba(201,168,76,0.15);
+    --text-primary: #f0ede4; --text-muted: #8a8a9a; --text-dim: #555568;
+    --radius-sm: 6px; --radius-md: 12px;
+    --shadow-card: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg-void); color: var(--text-primary); }
+  
+  /* Sidebar */
+  #sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: 260px;
+    background: var(--bg-deep);
+    border-right: 1px solid var(--border-subtle);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s;
+  }
+  .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid var(--border-subtle); }
+  .logo-text { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; color: var(--text-primary); }
+  .logo-text span { color: var(--gold); }
+  .logo-badge { font-size: 0.6rem; letter-spacing: 0.2em; color: var(--text-dim); font-family: 'DM Mono', monospace; text-transform: uppercase; margin-top: 4px; }
+  .sidebar-section-label { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-dim); padding: 20px 24px 8px; }
+  .nav-item-custom {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 24px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+    background: none;
+    border: none;
+    text-align: left;
+  }
+  .nav-item-custom:hover { color: var(--text-primary); background: var(--bg-hover); }
+  .nav-item-custom.active { color: var(--gold-light); background: var(--gold-dim); }
+  .sidebar-footer { margin-top: auto; padding: 20px 24px; border-top: 1px solid var(--border-subtle); }
+  .user-card { display: flex; align-items: center; gap: 12px; }
+  .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--gold) 0%, #8b5e2a 100%); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: var(--bg-void); }
+  .user-name { font-size: 0.85rem; font-weight: 600; }
+  .user-role { font-size: 0.7rem; color: var(--text-dim); }
+  
+  /* Main */
+  #main { margin-left: 260px; min-height: 100vh; }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 38px; height: 38px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .icon-btn:hover { border-color: var(--border-mid); color: var(--text-primary); }
+  
+  /* Page */
+  .page { padding: 32px; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--text-primary); }
+  .page-subtitle { color: var(--text-muted); font-size: 0.9rem; margin-top: 6px; }
+  
+  /* Cards */
+  .resource-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: all 0.3s;
+  }
+  .resource-card:hover { transform: translateY(-2px); border-color: var(--gold-dim); }
+  .resource-title { font-weight: 700; font-size: 1rem; color: var(--text-primary); margin-bottom: 8px; }
+  .resource-meta { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px; }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold) 0%, #a07428 100%);
+    color: var(--bg-void);
+    border: none;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.75rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-gold:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+  .empty-state i { font-size: 3rem; margin-bottom: 16px; opacity: 0.3; }
+  
+  .form-select {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+  }
+  
+  #mobile-toggle {
+    display: none;
+    position: fixed; top: 14px; left: 14px;
+    z-index: 200;
+    background: var(--bg-card);
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    width: 40px; height: 40px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-primary);
+  }
+  
+  @media (max-width: 768px) {
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: translateX(0); }
+    #main { margin-left: 0; }
+    #mobile-toggle { display: flex; }
+    .page { padding: 20px; }
+    .page-title { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<button id="mobile-toggle" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">Learning<span>Academy</span></div>
+    <div class="logo-badge">E-Learning</div>
+  </div>
+  <div class="overflow-auto flex-grow-1">
+    <div class="sidebar-section-label">Principal</div>
+    <button class="nav-item-custom" onclick="window.location.href='dashboard.html'"><i class="bi bi-grid-1x2"></i> Tableau de bord</button>
+    <button class="nav-item-custom" onclick="window.location.href='formations.html'"><i class="bi bi-collection-play"></i> Mes cours</button>
+    <button class="nav-item-custom" onclick="window.location.href='formation.html'"><i class="bi bi-compass"></i> Explorer</button>
+    <button class="nav-item-custom" onclick="window.location.href='quiz-dash.html'"><i class="bi bi-patch-question"></i> Quiz</button>
+     <button class="nav-item-custom" onclick="window.location.href='cas-pratique-dash.html'">
+      <i class="bi bi-tools"></i> Cas pratique
+    </button>
+    <div class="sidebar-section-label">Progression</div>
+    <button class="nav-item-custom active" onclick="window.location.href='ressources.html'"><i class="bi bi-folder"></i> Ressources</button>
+    <button class="nav-item-custom" onclick="window.location.href='certificats.html'"><i class="bi bi-award"></i> Certificats</button>
+    <button class="nav-item-custom" onclick="window.location.href='notes.html'"><i class="bi bi-pencil-square"></i> Mes notes</button>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar" id="userAvatar">JD</div>
+      <div>
+        <div class="user-name" id="userName">Chargement...</div>
+        <div class="user-role" id="userRole">Élève</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main id="main">
+  <div class="topbar">
+    <div class="topbar-actions">
+      <div class="icon-btn" onclick="window.location.href='../login.html';localStorage.clear();"><i class="bi bi-box-arrow-right"></i></div>
+      <div class="user-avatar" style="cursor:pointer" id="topbarAvatar">JD</div>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="mb-4">
+      <div class="page-title">Ressources pédagogiques</div>
+      <p class="page-subtitle">Fichiers et documents de vos formations</p>
+    </div>
+
+    <!-- FILTRES PAR FORMATION -->
+    <div class="mb-4">
+      <label class="form-label fw-bold">Filtrer par formation</label>
+      <select class="form-select" id="filterFormation" style="width: 300px;" onchange="filterRessources()">
+        <option value="all">-- Toutes les formations --</option>
+      </select>
+    </div>
+
+    <div id="ressourcesList"></div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../admin/config.js"></script>
+<script>
+  const token = localStorage.getItem('token');
+  if (!token) window.location.href = '../login.html';
+  
+  let user = JSON.parse(localStorage.getItem('user') || '{}');
+  if (user.role !== 'eleve') {
+    localStorage.clear();
+    window.location.href = '../login.html';
+  }
+
+  const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+
+  const userInitial = (user.nom ? user.nom.charAt(0) : 'E').toUpperCase();
+  document.getElementById('userName').textContent = user.nom || 'Étudiant';
+  document.getElementById('userRole').textContent = 'Élève';
+  document.getElementById('userAvatar').textContent = userInitial;
+  document.getElementById('topbarAvatar').textContent = userInitial;
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+
+  let allRessources = [];
+  let userFormations = [];
+  let currentFilter = 'all';
+
+  async function loadRessources() {
+    try {
+      const progRes = await fetch(API_URL + '/api/eleves/' + user.id + '/progression', { headers });
+      userFormations = progRes.ok ? await progRes.json() : [];
+      const formationIds = userFormations.map(f => f.formation_id);
+      
+      if (formationIds.length === 0) {
+        document.getElementById('ressourcesList').innerHTML = `
+          <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <p>Vous n'êtes inscrit à aucune formation.</p>
+            <a href="formation.html" class="btn-gold mt-3">Explorer les formations</a>
+          </div>
+        `;
+        return;
+      }
+      
+      const filterSelect = document.getElementById('filterFormation');
+      filterSelect.innerHTML = '<option value="all">-- Toutes les formations --</option>';
+      userFormations.forEach(f => {
+        filterSelect.innerHTML += `<option value="${f.formation_id}">${escapeHtml(f.titre)}</option>`;
+      });
+      
+      allRessources = [];
+      for (const formationId of formationIds) {
+        const res = await fetch(API_URL + '/api/ressources/formation/' + formationId, { headers });
+        if (res.ok) {
+          const ressources = await res.json();
+          allRessources = [...allRessources, ...ressources.map(r => ({ ...r, formation_id: formationId }))];
+        }
+      }
+      
+      renderRessources();
+    } catch(e) { 
+      console.error(e);
+      document.getElementById('ressourcesList').innerHTML = '<div class="empty-state"><i class="bi bi-exclamation-triangle"></i><p>Erreur de chargement</p></div>';
+    }
+  }
+
+  function filterRessources() {
+    currentFilter = document.getElementById('filterFormation').value;
+    renderRessources();
+  }
+
+  function renderRessources() {
+    let filtered = allRessources;
+    if (currentFilter !== 'all') {
+      filtered = allRessources.filter(r => r.formation_id == currentFilter);
+    }
+    
+    const list = document.getElementById('ressourcesList');
+    if (filtered.length === 0) {
+      list.innerHTML = `
+        <div class="empty-state">
+          <i class="bi bi-inbox"></i>
+          <p>Aucune ressource disponible pour cette formation.</p>
+        </div>
+      `;
+      return;
+    }
+    
+    const formationMap = {};
+    userFormations.forEach(f => { formationMap[f.formation_id] = f.titre; });
+    
+    list.innerHTML = filtered.map(r => {
+      const fileUrl = r.fichier_url ? resourceUrl(r.fichier_url) : '';
+      const typeIcon = r.type === 'pdf' ? 'bi-file-pdf' : r.type === 'video' ? 'bi-play-circle' : 'bi-file-earmark';
+      return `
+        <div class="resource-card">
+          <div class="resource-title"><i class="bi ${typeIcon}"></i> ${escapeHtml(r.titre)}</div>
+          <div class="resource-meta"><i class="bi bi-book"></i> ${escapeHtml(formationMap[r.formation_id] || 'Formation')}</div>
+          <a href="${fileUrl}" class="btn-gold" target="_blank" rel="noreferrer"><i class="bi bi-download"></i> Ouvrir</a>
+        </div>
+      `;
+    }).join('');
+  }
+  
+  function escapeHtml(str) { 
+    if (!str) return ''; 
+    return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;'); 
+  }
+  
+  loadRessources();
+</script>
+<script src="../chatbot.js"></script>
+</body>
+</html>

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz | Learning Academy</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #0a0a0f; --bg-deep: #0f0f18; --bg-card: #14141f;
+    --bg-raised: #1a1a2a; --bg-hover: #20202f;
+    --border-subtle: rgba(255,255,255,0.06); --border-mid: rgba(255,255,255,0.12);
+    --gold: #c9a84c; --gold-light: #e2c97e; --gold-dim: rgba(201,168,76,0.15);
+    --teal: #4ecdc4; --teal-dim: rgba(78,205,196,0.12);
+    --text-primary: #f0ede4; --text-muted: #8a8a9a; --text-dim: #555568;
+    --radius-sm: 6px; --radius-md: 12px; --radius-lg: 18px;
+    --shadow-card: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-void);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 150px 150px;
+    pointer-events: none;
+    opacity: 0.6;
+  }
+
+  #sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: 260px;
+    background: var(--bg-deep);
+    border-right: 1px solid var(--border-subtle);
+    z-index: 100;
+    display: flex; flex-direction: column;
+    transition: transform 0.3s;
+  }
+
+  .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid var(--border-subtle); }
+  .logo-text { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; color: var(--text-primary); }
+  .logo-text span { color: var(--gold); }
+  .logo-badge { font-size: 0.6rem; letter-spacing: 0.2em; color: var(--text-dim); font-family: 'DM Mono', monospace; text-transform: uppercase; margin-top: 4px; }
+  .sidebar-section-label { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-dim); padding: 20px 24px 8px; }
+  .nav-item-custom {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 24px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+    background: none;
+    border: none;
+    text-align: left;
+  }
+  .nav-item-custom:hover { color: var(--text-primary); background: var(--bg-hover); }
+  .nav-item-custom.active { color: var(--gold-light); background: var(--gold-dim); }
+  .sidebar-footer { margin-top: auto; padding: 20px 24px; border-top: 1px solid var(--border-subtle); }
+  .user-card { display: flex; align-items: center; gap: 12px; }
+  .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--gold) 0%, #8b5e2a 100%); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: var(--bg-void); }
+  .user-name { font-size: 0.85rem; font-weight: 600; }
+  .user-role { font-size: 0.7rem; color: var(--text-dim); }
+
+  #main { margin-left: 260px; min-height: 100vh; }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 38px; height: 38px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .icon-btn:hover { border-color: var(--border-mid); color: var(--text-primary); }
+
+  .quiz-container { max-width: 800px; margin: 40px auto; padding: 20px; }
+
+  .quiz-header {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 30px;
+    margin-bottom: 30px;
+    text-align: center;
+  }
+
+  .quiz-title { font-size: 1.8rem; font-weight: 900; margin-bottom: 12px; color: var(--text-primary); }
+  .quiz-progress { display: flex; justify-content: space-between; align-items: center; margin: 20px 0; font-size: 0.9rem; color: var(--text-muted); }
+  .progress-bar-custom { width: 100%; height: 6px; background: var(--bg-raised); border-radius: 3px; margin: 12px 0; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); transition: width 0.3s ease; }
+
+  .quiz-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 30px;
+    margin-bottom: 20px;
+  }
+
+  .quiz-question {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 24px;
+    line-height: 1.5;
+    color: var(--text-primary);
+  }
+
+  .quiz-option {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 18px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+    background: var(--bg-deep);
+  }
+
+  .quiz-option:hover { border-color: var(--gold); background: var(--gold-dim); }
+  .quiz-option.selected { border-color: var(--gold); background: var(--gold-dim); color: var(--gold-light); }
+  .quiz-option.correct { border-color: var(--teal); background: var(--teal-dim); color: var(--teal); }
+  .quiz-option.wrong { border-color: #ff7070; background: rgba(255,112,112,0.1); color: #ff7070; }
+
+  .quiz-radio {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--border-mid);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .quiz-option.selected .quiz-radio { border-color: var(--gold); background: var(--gold); }
+  .quiz-option.correct .quiz-radio { border-color: var(--teal); background: var(--teal); }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold) 0%, #a07428 100%);
+    color: var(--bg-void);
+    border: none;
+    padding: 10px 24px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-gold:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(201,168,76,0.3); }
+  .btn-gold:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .results-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 40px;
+    text-align: center;
+  }
+
+  .score-display { font-size: 3rem; font-weight: 900; color: var(--gold); margin: 20px 0; }
+  .score-message { font-size: 1.2rem; font-weight: 700; margin-bottom: 20px; color: var(--text-primary); }
+
+  .empty-state { text-align: center; padding: 60px 20px; }
+  .empty-state i { font-size: 3rem; margin-bottom: 16px; opacity: 0.3; }
+
+  #mobile-toggle {
+    display: none;
+    position: fixed; top: 14px; left: 14px;
+    z-index: 200;
+    background: var(--bg-card);
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    width: 40px; height: 40px;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 768px) {
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: translateX(0); }
+    #main { margin-left: 0; }
+    #mobile-toggle { display: flex; }
+    .quiz-container { margin: 20px auto; padding: 16px; }
+    .quiz-header { padding: 20px; }
+    .quiz-card { padding: 20px; }
+    .quiz-title { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<button id="mobile-toggle" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">Learning<span>Academy</span></div>
+    <div class="logo-badge">E-Learning</div>
+  </div>
+  <div class="overflow-auto flex-grow-1">
+    <div class="sidebar-section-label">Principal</div>
+    <button class="nav-item-custom" onclick="window.location.href='dashboard.html'"><i class="bi bi-grid-1x2"></i> Tableau de bord</button>
+    <button class="nav-item-custom" onclick="window.location.href='formations.html'"><i class="bi bi-collection-play"></i> Mes cours</button>
+    <button class="nav-item-custom" onclick="window.location.href='formation.html'"><i class="bi bi-compass"></i> Explorer</button>
+    <button class="nav-item-custom active" onclick="window.location.href='quiz.html'"><i class="bi bi-patch-question"></i> Quiz</button>
+    <div class="sidebar-section-label">Progression</div>
+    <button class="nav-item-custom" onclick="window.location.href='ressources.html'"><i class="bi bi-folder"></i> Ressources</button>
+    <button class="nav-item-custom" onclick="window.location.href='certificats.html'"><i class="bi bi-award"></i> Certificats</button>
+    <button class="nav-item-custom" onclick="window.location.href='notes.html'"><i class="bi bi-pencil-square"></i> Mes notes</button>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar" id="userAvatar">JD</div>
+      <div>
+        <div class="user-name" id="userName">Chargement...</div>
+        <div class="user-role" id="userRole">Élève</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main id="main">
+  <div class="topbar">
+    <div class="topbar-actions">
+      <div class="icon-btn" onclick="window.location.href='../login.html';localStorage.clear();"><i class="bi bi-box-arrow-right"></i></div>
+      <div class="user-avatar" style="cursor:pointer" id="topbarAvatar">JD</div>
+    </div>
+  </div>
+
+  <div class="quiz-container" id="quizArea">
+    <div class="empty-state">
+      <i class="bi bi-hourglass-split"></i>
+      <p>Chargement du quiz...</p>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../admin/config.js"></script>
+<script>
+  const token = localStorage.getItem('token');
+  if (!token) window.location.href = '../login.html';
+
+  let user = JSON.parse(localStorage.getItem('user') || '{}');
+  if (user.role !== 'eleve') {
+    localStorage.clear();
+    window.location.href = '../login.html';
+  }
+
+  const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+  const params = new URLSearchParams(window.location.search);
+  const quizId = params.get('id');
+
+  const userInitial = (user.nom ? user.nom.charAt(0) : 'E').toUpperCase();
+  document.getElementById('userName').textContent = user.nom || 'Étudiant';
+  document.getElementById('userRole').textContent = 'Élève';
+  document.getElementById('userAvatar').textContent = userInitial;
+  document.getElementById('topbarAvatar').textContent = userInitial;
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+
+  let quizData = null;
+  let currentQuestion = 0;
+  let answers = [];
+
+  async function loadQuiz() {
+    if (!quizId) {
+      document.getElementById('quizArea').innerHTML = `
+        <div class="empty-state">
+          <i class="bi bi-exclamation-triangle"></i>
+          <p>ID du quiz manquant</p>
+          <button class="btn-gold mt-3" onclick="window.location.href='dashboard.html'">Retour</button>
+        </div>
+      `;
+      return;
+    }
+
+    try {
+      const res = await fetch(API_URL + '/api/quiz/' + quizId, { headers });
+      if (res.status === 401) { localStorage.clear(); window.location.href = '../login.html'; return; }
+      if (!res.ok) throw new Error('Quiz non trouvé');
+      
+      quizData = await res.json();
+      renderQuestion();
+    } catch (err) {
+      console.error(err);
+      document.getElementById('quizArea').innerHTML = `
+        <div class="empty-state">
+          <i class="bi bi-exclamation-triangle"></i>
+          <p>Erreur de chargement du quiz</p>
+          <button class="btn-gold mt-3" onclick="window.location.href='dashboard.html'">Retour</button>
+        </div>
+      `;
+    }
+  }
+
+function renderQuestion() {
+  const question = quizData.questions[currentQuestion];
+  if (!question) { submitQuiz(); return; }
+
+  const progress = ((currentQuestion + 1) / quizData.questions.length) * 100;
+
+  let options = question.options;
+  if (typeof options === 'string') {
+    try { options = JSON.parse(options); }
+    catch (e) { options = []; }
+  }
+
+  let optionsList = [];
+  if (Array.isArray(options) && options.length > 0) {
+    optionsList = options.map((opt, idx) => ({
+      text: opt.text || opt,
+      value: String.fromCharCode(97 + idx)
+    }));
+  } else {
+    optionsList = [
+      { text: question.option_a, value: 'a' },
+      { text: question.option_b, value: 'b' },
+      { text: question.option_c, value: 'c' },
+      { text: question.option_d, value: 'd' }
+    ].filter(opt => opt.text);
+  }
+
+  document.getElementById('quizArea').innerHTML = `
+    <div class="quiz-header">
+      <h1 class="quiz-title">${escapeHtml(quizData.titre || 'Quiz')}</h1>
+      <div class="quiz-progress">
+        <span>Question ${currentQuestion + 1}/${quizData.questions.length}</span>
+        <span>${Math.round(progress)}%</span>
+      </div>
+      <div class="progress-bar-custom">
+        <div class="progress-bar-fill" style="width: ${progress}%"></div>
+      </div>
+    </div>
+
+    <div class="quiz-card">
+      <div class="quiz-question">${escapeHtml(question.titre || question.question || 'Question')}</div>
+      <div id="answersContainer">
+        ${optionsList.map((opt) => `
+          <div class="quiz-option ${answers[currentQuestion] === opt.value ? 'selected' : ''}" 
+               data-value="${opt.value}" 
+               onclick="selectAnswer('${opt.value}')">
+            <div class="quiz-radio"></div>
+            <span>${escapeHtml(opt.text)}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 12px; justify-content: space-between; margin-top: 20px;">
+      <button class="btn-gold" onclick="previousQuestion()" ${currentQuestion === 0 ? 'disabled' : ''}>
+        <i class="bi bi-chevron-left"></i> Précédente
+      </button>
+      <button class="btn-gold" id="nextBtn" onclick="nextQuestion()" ${answers[currentQuestion] === undefined ? 'disabled' : ''}>
+        ${currentQuestion === quizData.questions.length - 1 ? 'Terminer' : 'Suivante'} <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  `;
+}
+
+  function selectAnswer(value) {
+  answers[currentQuestion] = value;
+  document.getElementById('nextBtn').disabled = false;
+  
+  const options = document.querySelectorAll('.quiz-option');
+  options.forEach((opt) => {
+
+    const optValue = opt.getAttribute('data-value');
+    if (optValue === value) {
+      opt.classList.add('selected');
+    } else {
+      opt.classList.remove('selected');
+    }
+  });
+}
+
+  function nextQuestion() {
+    if (answers[currentQuestion] === undefined) return;
+    currentQuestion++;
+    if (currentQuestion >= quizData.questions.length) {
+      submitQuiz();
+    } else {
+      renderQuestion();
+    }
+  }
+
+  function previousQuestion() {
+    if (currentQuestion > 0) {
+      currentQuestion--;
+      renderQuestion();
+    }
+  }
+
+async function submitQuiz() {
+  try {
+    const reponses = [];
+    
+    for (let i = 0; i < quizData.questions.length; i++) {
+      const question = quizData.questions[i];
+      const userAnswer = answers[i];
+      
+      if (question.type_question === 'qcm') {
+        reponses.push(userAnswer);
+      } else if (question.type_question === 'vrai_faux') {
+        reponses.push(userAnswer === 'vrai' ? 'vrai' : 'faux');
+      } else {
+        reponses.push(userAnswer);
+      }
+    }
+    
+    const res = await fetch(API_URL + '/api/quiz/submit', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        quiz_id: quizId,
+        reponses: reponses
+      })
+    });
+    
+    const result = await res.json();
+    
+    if (!res.ok) throw new Error(result.message || 'Erreur soumission');
+    
+    const score = result.score;
+    const message = score >= 70 ? '🎉 Excellent !' : score >= 50 ? '👍 Acceptable' : '📚 À revoir';
+    
+    const formationId = params.get('formation_id');
+    
+    let redirectUrl = 'dashboard.html';
+    if (formationId) {
+      redirectUrl = `lecon.html?formation_id=${formationId}`;
+    }
+    
+    document.getElementById('quizArea').innerHTML = `
+      <div class="results-card">
+        <i class="bi bi-award" style="font-size: 3rem; color: var(--gold);"></i>
+        <div class="score-message">${message}</div>
+        <div class="score-display">${score}%</div>
+        <p style="color: var(--text-muted); margin-bottom: 20px;">${result.message || 'Quiz complété'}</p>
+        <button class="btn-gold" onclick="window.location.href='${redirectUrl}'">
+          <i class="bi bi-arrow-right"></i> Continuer
+        </button>
+      </div>
+    `;
+  } catch (err) {
+    console.error('Erreur:', err);
+    alert('Erreur lors de la soumission du quiz: ' + err.message);
+  }
+}
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+  }
+
+  loadQuiz();
+</script>
+<script src="../chatbot.js"></script>
+</body>
+</html>

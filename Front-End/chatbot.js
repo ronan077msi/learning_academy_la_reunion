@@ -1,20 +1,61 @@
-const faq = [
+let faqData = [];
+
+// Default FAQ
+const defaultFAQ = [
   { mots: ['bonjour', 'salut', 'hello', 'bonsoir'], reponse: '👋 Bonjour ! Je suis votre assistant Learning Academy. Comment puis-je vous aider ?' },
-  { mots: ['cours', 'formation', 'formations'], reponse: '📚 Vous avez accès à 191 formations. Rendez-vous dans "Mes formations" depuis votre dashboard.' },
+  { mots: ['cours', 'formation', 'formations'], reponse: '📚 Vous avez accès à nos formations. Rendez-vous dans "Mes formations" depuis votre dashboard.' },
   { mots: ['quiz', 'test', 'questionnaire'], reponse: '✅ Les quiz se trouvent à la fin de chaque module. Un score minimum de 70% est requis pour continuer.' },
   { mots: ['certificat', 'diplome', 'attestation'], reponse: '🏆 Votre certificat est généré automatiquement à la fin de chaque formation réussie.' },
   { mots: ['pin', 'mot de passe', 'password', 'connexion'], reponse: '🔑 Contactez votre administrateur pour modifier votre PIN de connexion.' },
   { mots: ['progression', 'avancement', 'progress'], reponse: '📊 Votre progression est visible sur votre dashboard dans la section "Mes formations".' },
-  { mots: ['pdf', 'document', 'télécharger', 'ressource'], reponse: '📄 Les ressources téléchargeables sont disponibles dans la section "Ressources" de chaque formation.' },
+  { mots: ['pdf', 'document', 'télécharger', 'ressource'], reponse: '📄 Les ressources sont disponibles dans chaque formation.' },
   { mots: ['note', 'notes'], reponse: '📝 Vous pouvez prendre des notes dans chaque leçon. Elles sont sauvegardées automatiquement.' },
-  { mots: ['aide', 'help', 'probleme', 'problème'], reponse: '🆘 Pour tout problème, contactez votre administrateur à admin@learning-academy.re' },
+  { mots: ['aide', 'help', 'probleme', 'problème'], reponse: '🆘 Pour tout problème, contactez votre administrateur.' },
   { mots: ['merci', 'thanks'], reponse: '😊 Avec plaisir ! N\'hésitez pas si vous avez d\'autres questions.' },
 ];
 
+async function loadFAQsFromAPI() {
+  try {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      faqData = defaultFAQ;
+      return;
+    }
+    
+    const headers = { 'Authorization': 'Bearer ' + token };
+    const apiBase = window.LEARNING_API_URL || (['localhost', '127.0.0.1', '::1'].includes(location.hostname)
+      ? `${location.protocol}//${location.hostname}:3000`
+      : location.origin);
+    const response = await fetch(`${apiBase}/api/faq`, { headers });
+    
+    if (response.ok) {
+      const data = await response.json();
+      if (Array.isArray(data) && data.length > 0) {
+        faqData = data.map(item => ({
+          mots: (item.question || '').toLowerCase().split(/[\s,]+/).filter(w => w.length > 2),
+          reponse: item.reponse || item.answer || item.response || 'Pas de réponse disponible'
+        }));
+        console.log('✓ FAQs chargées depuis l\'API:', faqData.length);
+      } else {
+        faqData = defaultFAQ;
+      }
+    } else {
+      faqData = defaultFAQ;
+    }
+  } catch (err) {
+    console.warn('FAQ API non disponible, utilisation des FAQs par défaut:', err.message);
+    faqData = defaultFAQ;
+  }
+}
+
 function chatbotReponse(message) {
   const msg = message.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  for (const item of faq) {
-    if (item.mots.some(mot => msg.includes(mot))) {
+  
+  // Use API FAQs if available
+  const faqList = faqData.length > 0 ? faqData : defaultFAQ;
+  
+  for (const item of faqList) {
+    if (item.mots && item.mots.some(mot => msg.includes(mot))) {
       return item.reponse;
     }
   }
@@ -181,16 +222,18 @@ function sendMsg() {
 
   const messages = document.getElementById('chatbot-messages');
 
-  // Message utilisateur
-  messages.innerHTML += `<div class="msg user">${msg}</div>`;
+
+  const userMessage = document.createElement('div');
+  userMessage.className = 'msg user';
+  userMessage.textContent = msg;
+  messages.appendChild(userMessage);
   input.value = '';
 
-  // Typing indicator
   const typingId = 'typing-' + Date.now();
   messages.innerHTML += `<div class="msg bot" id="${typingId}">⏳ En train d'écrire...</div>`;
   messages.scrollTop = messages.scrollHeight;
 
-  // Réponse après délai
+
   setTimeout(() => {
     const typing = document.getElementById(typingId);
     if (typing) typing.textContent = chatbotReponse(msg);
@@ -198,5 +241,8 @@ function sendMsg() {
   }, 600);
 }
 
-// Initialiser quand le DOM est prêt
-document.addEventListener('DOMContentLoaded', initChatbot);
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadFAQsFromAPI();
+  initChatbot();
+});

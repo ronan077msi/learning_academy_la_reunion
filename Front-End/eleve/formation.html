@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explorer les formations | Learning Academy</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void:       #0a0a0f;
+      --bg-deep:       #0f0f18;
+      --bg-card:       #14141f;
+      --bg-raised:     #1a1a2a;
+      --bg-hover:      #20202f;
+      --border-subtle: rgba(255,255,255,0.06);
+      --border-mid:    rgba(255,255,255,0.12);
+      --gold:          #c9a84c;
+      --gold-light:    #e2c97e;
+      --gold-dim:      rgba(201,168,76,0.15);
+      --teal:          #4ecdc4;
+      --teal-dim:      rgba(78,205,196,0.12);
+      --text-primary:  #f0ede4;
+      --text-muted:    #8a8a9a;
+      --text-dim:      #555568;
+      --radius-sm:     6px;
+      --radius-md:     12px;
+      --radius-lg:     18px;
+      --shadow-card:   0 4px 24px rgba(0,0,0,0.4);
+      --shadow-glow:   0 0 40px rgba(201,168,76,0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-void);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-size: 150px 150px;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    #sidebar {
+      position: fixed; left: 0; top: 0; bottom: 0;
+      width: 260px;
+      background: var(--bg-deep);
+      border-right: 1px solid var(--border-subtle);
+      z-index: 100;
+      display: flex; flex-direction: column;
+      transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .sidebar-logo {
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .logo-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .logo-text span { color: var(--gold); }
+    .logo-badge {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+      font-family: 'DM Mono', monospace;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .sidebar-section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 20px 24px 8px;
+    }
+
+    .nav-item-custom {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 24px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-radius: 0;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      position: relative;
+      border: none; background: none; width: 100%; text-align: left;
+    }
+
+    .nav-item-custom:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .nav-item-custom.active {
+      color: var(--gold-light);
+      background: var(--gold-dim);
+    }
+
+    .nav-item-custom.active::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--gold);
+      border-radius: 0 2px 2px 0;
+    }
+
+    .nav-item-custom i { font-size: 1rem; flex-shrink: 0; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 20px 24px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .user-card {
+      display: flex; align-items: center; gap: 12px;
+    }
+
+    .user-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold) 0%, #8b5e2a 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 700;
+      color: var(--bg-void);
+      flex-shrink: 0;
+    }
+
+    .user-name { font-size: 0.85rem; font-weight: 600; line-height: 1.2; }
+    .user-role { font-size: 0.7rem; color: var(--text-dim); }
+
+    #main {
+      margin-left: 260px;
+      min-height: 100vh;
+      position: relative; z-index: 1;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 32px;
+      height: 64px;
+      display: flex; align-items: center; justify-content: flex-end;
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+    .icon-btn {
+      width: 38px; height: 38px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      text-decoration: none;
+    }
+
+    .icon-btn:hover { border-color: var(--border-mid); color: var(--text-primary); }
+
+    .page { padding: 32px; animation: fadeUp 0.35s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .page-subtitle { color: var(--text-muted); font-size: 0.9rem; margin-top: 6px; }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    .course-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      height: 100%;
+    }
+
+    .course-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(201,168,76,0.3);
+      box-shadow: var(--shadow-card), var(--shadow-glow);
+    }
+
+    .course-thumb {
+      height: 120px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1a0f2e, #2d1b4e);
+    }
+
+    .course-thumb::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, transparent 40%, var(--bg-card) 100%);
+    }
+
+    .course-body { padding: 16px 18px 18px; }
+
+    .course-category {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .course-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .course-meta {
+      display: flex; align-items: center; gap: 14px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .course-meta i { font-size: 0.8rem; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold) 0%, #a07428 100%);
+      color: var(--bg-void);
+      border: none;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-gold:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(201,168,76,0.3); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-mid);
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      opacity: 0.3;
+    }
+
+    .filter-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    #mobile-toggle {
+      display: none;
+      position: fixed; top: 14px; left: 14px;
+      z-index: 200;
+      background: var(--bg-card);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-sm);
+      width: 40px; height: 40px;
+      align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text-primary);
+    }
+
+    @media (max-width: 768px) {
+      #sidebar { transform: translateX(-100%); }
+      #sidebar.open { transform: translateX(0); }
+      #main { margin-left: 0; }
+      .topbar { padding: 0 16px; }
+      .page { padding: 20px 16px; }
+      #mobile-toggle { display: flex; }
+      .page-title { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <button id="mobile-toggle" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-text">Learning<span>Academy</span></div>
+      <div class="logo-badge">E-Learning</div>
+    </div>
+    <div class="overflow-auto flex-grow-1">
+      <div class="sidebar-section-label">Principal</div>
+      <button class="nav-item-custom" onclick="window.location.href='dashboard.html'">
+        <i class="bi bi-grid-1x2"></i> Tableau de bord
+      </button>
+      <button class="nav-item-custom" onclick="window.location.href='formations.html'">
+        <i class="bi bi-collection-play"></i> Mes cours
+      </button>
+      <button class="nav-item-custom active" onclick="window.location.href='formation.html'">
+        <i class="bi bi-compass"></i> Explorer
+      </button>
+      <button class="nav-item-custom" onclick="window.location.href='quiz-dash.html'">
+        <i class="bi bi-patch-question"></i> Quiz
+      </button>
+      <button class="nav-item-custom" onclick="window.location.href='cas-pratique-dash.html'">
+        <i class="bi bi-tools"></i> Cas pratique
+      </button>
+      <div class="sidebar-section-label">Progression</div>
+      <button class="nav-item-custom" onclick="window.location.href='certificats.html'">
+        <i class="bi bi-award"></i> Certificats
+      </button>
+      <button class="nav-item-custom" onclick="window.location.href='notes.html'">
+        <i class="bi bi-pencil-square"></i> Mes notes
+      </button>
+      <button class="nav-item-custom" onclick="window.location.href='ressources.html'">
+        <i class="bi bi-folder"></i> Ressources
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="userAvatar">JD</div>
+        <div>
+          <div class="user-name" id="userName">Chargement...</div>
+          <div class="user-role" id="userRole">Élève</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div class="topbar">
+      <div class="topbar-actions">
+        <div class="icon-btn" onclick="window.location.href='../login.html';localStorage.clear();">
+          <i class="bi bi-box-arrow-right"></i>
+        </div>
+        <div class="user-avatar" style="cursor:pointer" id="topbarAvatar">JD</div>
+      </div>
+    </div>
+
+    <div class="page">
+      <div class="mb-4">
+        <div class="page-title">Explorer les formations</div>
+        <p class="page-subtitle">Découvrez de nouvelles formations pour progresser</p>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-bar">
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn-gold" data-category="all">Tous</button>
+          <button class="btn-outline" data-category="Développement Web">💻 Développement Web</button>
+          <button class="btn-outline" data-category="Développement Mobile">📱 Développement Mobile</button>
+          <button class="btn-outline" data-category="Data Science">🤖 Data Science / IA</button>
+          <button class="btn-outline" data-category="Cloud & DevOps">☁️ Cloud & DevOps</button>
+          <button class="btn-outline" data-category="Cybersécurité">🔒 Cybersécurité</button>
+          <button class="btn-outline" data-category="Design UX/UI">🎨 Design UX/UI</button>
+          <button class="btn-outline" data-category="Marketing Digital">📊 Marketing Digital</button>
+          <button class="btn-outline" data-category="Business & Management">💼 Business & Management</button>
+          <button class="btn-outline" data-category="Coaching & Soft Skills">🌟 Coaching & Soft Skills</button>
+          <button class="btn-outline" data-category="Langues">🗣️ Langues</button>
+          <button class="btn-outline" data-category="Finance & Comptabilité">💰 Finance & Comptabilité</button>
+          <button class="btn-outline" data-category="Santé & Bien-être">🏥 Santé & Bien-être</button>
+          <button class="btn-outline" data-category="Vie quotidienne">🌿 Vie quotidienne</button>
+          <button class="btn-outline" data-category="Développement personnel">🧠 Développement personnel</button>
+        </div>
+      </div>
+
+      <!-- Formations list -->
+      <div class="row g-3" id="formationsList"></div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../admin/config.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '../login.html';
+
+    let user = JSON.parse(localStorage.getItem('user') || '{}');
+    if (user.role !== 'eleve') {
+      localStorage.clear();
+      window.location.href = '../login.html';
+    }
+
+    const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+
+    const userInitial = (user.nom ? user.nom.charAt(0) : 'E').toUpperCase();
+    document.getElementById('userName').textContent = user.nom || 'Étudiant';
+    document.getElementById('userRole').textContent = 'Élève';
+    document.getElementById('userAvatar').textContent = userInitial;
+    document.getElementById('topbarAvatar').textContent = userInitial;
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    let allFormations = [];
+    let userFormations = [];
+    let currentCategory = 'all';
+
+    function getCategoryIcon(categorie) {
+      const cat = (categorie || '').toLowerCase();
+      if (cat.includes('web') || cat.includes('dev') || cat.includes('javascript') || cat.includes('python')) return '💻';
+      if (cat.includes('mobile') || cat.includes('android') || cat.includes('ios')) return '📱';
+      if (cat.includes('data') || cat.includes('ia') || cat.includes('intelligence')) return '🤖';
+      if (cat.includes('cloud') || cat.includes('devops') || cat.includes('aws')) return '☁️';
+      if (cat.includes('cyber') || cat.includes('securite')) return '🔒';
+      if (cat.includes('design') || cat.includes('ui') || cat.includes('ux')) return '🎨';
+      if (cat.includes('marketing')) return '📊';
+      if (cat.includes('business') || cat.includes('management')) return '💼';
+      if (cat.includes('coaching') || cat.includes('soft')) return '🌟';
+      if (cat.includes('langue')) return '🗣️';
+      if (cat.includes('finance') || cat.includes('compta')) return '💰';
+      if (cat.includes('sante') || cat.includes('bien-etre')) return '🏥';
+      if (cat.includes('vie') || cat.includes('quotidienne')) return '🌿';
+      if (cat.includes('personnel')) return '🧠';
+      return '📚';
+    }
+
+    async function loadUserFormations() {
+      try {
+        const res = await fetch(API_URL + '/api/eleves/' + user.id + '/progression', { headers });
+        if (res.ok) {
+          userFormations = await res.json();
+        }
+      } catch(e) {
+        console.error('Erreur chargement formations user:', e);
+      }
+    }
+
+    async function loadFormations() {
+      try {
+        await loadUserFormations();
+
+        const res = await fetch(API_URL + '/api/formations', { headers });
+        allFormations = res.ok ? await res.json() : [];
+
+        renderFormations();
+      } catch(e) {
+        console.error('Erreur:', e);
+      }
+    }
+
+    async function requestInscription(formationId, formationTitre) {
+      try {
+        const res = await fetch(API_URL + '/api/inscriptions/request', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ formation_id: formationId })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          alert(`✅ Demande envoyée pour la formation "${formationTitre}" !\n\nUn administrateur vous contactera pour finaliser votre inscription.`);
+        } else {
+          alert('❌ Erreur: ' + (data.message || 'Demande échouée'));
+        }
+      } catch(e) {
+        alert('❌ Erreur: ' + e.message);
+      }
+    }
+
+    function renderFormations() {
+    // Filtrer les formations où l'élève n'est PAS inscrit
+      const userFormationIds = userFormations.map(f => f.id || f.formation_id);
+      let filtered = allFormations.filter(f => !userFormationIds.includes(f.id));
+
+    // Filtrer par catégorie
+      if (currentCategory !== 'all') {
+        filtered = filtered.filter(f => f.categorie === currentCategory);
+      }
+
+      const list = document.getElementById('formationsList');
+      if (filtered.length === 0) {
+        list.innerHTML = `
+        <div class="col-12">
+          <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <p>Aucune formation disponible</p>
+          </div>
+        </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = filtered.map(f => `
+      <div class="col-md-6 col-lg-4">
+        <div class="course-card" onclick="window.location.href='inscription.html?id=${f.id}'">
+          <div class="course-thumb">${getCategoryIcon(f.categorie)}</div>
+          <div class="course-body">
+            <div class="course-category">${escapeHtml(f.categorie || 'Formation')}</div>
+            <div class="course-title">${escapeHtml(f.titre || 'Formation')}</div>
+            <div class="course-meta">
+              <span><i class="bi bi-clock"></i> ${escapeHtml(f.duree || 'Variable')}</span>
+              <span><i class="bi bi-tag"></i> ${f.prix > 0 ? f.prix + ' €' : 'Gratuit'}</span>
+              <span><i class="bi bi-award"></i> <span style="color: var(--gold);">${f.certificat_actif ? 'Certificat' : 'Attestation'}</span></span>
+            </div>
+           <button class="btn-gold w-100 mt-2" onclick="event.stopPropagation();requestInscription(${f.id}, '${escapeHtml(f.titre)}')">
+  S'inscrire
+</button>
+          </div>
+        </div>
+      </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+    }
+
+  // Filtres par catégorie
+    document.querySelectorAll('[data-category]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-category]').forEach(b => {
+          b.classList.remove('btn-gold');
+          b.classList.add('btn-outline');
+        });
+        btn.classList.remove('btn-outline');
+        btn.classList.add('btn-gold');
+        currentCategory = btn.dataset.category;
+        renderFormations();
+      });
+    });
+
+    loadFormations();
+  </script>
+  <script src="../chatbot.js"></script>
+</body>
+</html>

@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz | Learning Academy Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1a3a6b;
+      --primary-dark: #0d2144;
+      --gold: #c9a84c;
+      --bg: #f4f6fb;
+      --border: #e0e0e0;
+      --muted: #6c757d;
+    }
+    .badge-eval { background: #e8eff7; color: var(--primary); padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+    .badge-cas { background: #d4edda; color: #155724; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+    .badge-quiz { background: #fff3cd; color: #856404; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); }
+    .navbar { background: white; border-bottom: 1px solid var(--border); }
+    .navbar-brand { font-weight: 900; color: var(--primary) !important; }
+    .page-header { background: white; border-bottom: 1px solid var(--border); padding: 20px 0; margin-bottom: 24px; }
+    .card-custom { background: white; border-radius: 12px; border: 1px solid var(--border); padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .btn-primary-custom { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .btn-primary-custom:hover { color: white; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(26,58,107,0.2); }
+    .modal-header { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border-radius: 12px 12px 0 0; }
+    .modal-content { border-radius: 12px; border: none; box-shadow: 0 8px 32px rgba(0,0,0,0.15); }
+    .form-control:focus, .form-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,58,107,0.1); }
+    .question-block { background: #f8f9fc; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; position: relative; }
+    .question-num { font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+    .badge-type { font-size: 0.75rem; padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+    .badge-qcm { background: #e8eff7; color: var(--primary); }
+    .badge-vf { background: #e8f7ee; color: #1a7a3a; }
+    .badge-tl { background: #fff3e0; color: #e65100; }
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+    .empty-state i { font-size: 3rem; opacity: 0.3; display: block; margin-bottom: 12px; }
+    .quiz-title { font-weight: 700; font-size: 1rem; color: #2c2c2c; }
+    .quiz-meta { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .btn-sm-action { padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 0.85rem; font-weight: 500; transition: all 0.2s; }
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    @media (max-width: 576px) { .options-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+      <a class="navbar-brand" href="dashboard.html"><i class="bi bi-book"></i> Learning <span style="color:var(--gold)">Academy</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navAdmin">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navAdmin">
+        <ul class="navbar-nav ms-auto gap-2">
+          <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="formations.html"><i class="bi bi-book"></i> Formations</a></li>
+          <li class="nav-item"><a class="nav-link" href="eleves.html"><i class="bi bi-people"></i> Élèves</a></li>
+          <li class="nav-item"><a class="nav-link active" href="quiz.html"><i class="bi bi-question-circle"></i> Quiz</a></li>
+          <li class="nav-item"><a class="nav-link" href="../login.html" onclick="localStorage.clear();return true;"><i class="bi bi-box-arrow-right"></i> Déconnecter</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="container-fluid px-3 px-lg-4">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 style="font-size:1.5rem;font-weight:700;margin:0"><i class="bi bi-question-circle"></i> Gestion des Quiz</h1>
+          <p class="text-muted mb-0" style="font-size:0.875rem">Créez des quiz et ajoutez vos questions</p>
+        </div>
+        <button class="btn-primary-custom" onclick="openCreateQuiz()">
+          <i class="bi bi-plus-lg"></i> Nouveau Quiz
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container-fluid px-3 px-lg-4 mb-5">
+    <div class="row g-4">
+
+     <!-- Liste Quiz -->
+     <div class="col-lg-5">
+      <div class="card-custom">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0" style="font-weight:700">📋 Quiz existants</h5>
+          <span class="badge bg-secondary" id="quizCount">0</span>
+        </div>
+
+        <!-- AJOUTER CE SELECTEUR DE FORMATION -->
+        <div class="mb-3">
+          <label class="form-label fw-bold">Filtrer par formation</label>
+          <select class="form-select" id="filterFormation" onchange="filterQuizzesByFormation()">
+            <option value="">-- Toutes les formations --</option>
+          </select>
+        </div>
+
+        <input type="text" class="form-control mb-3" id="searchQuiz" placeholder="🔍 Rechercher..." oninput="filterQuizzes()">
+        <div id="quizList"></div>
+      </div>
+    </div>
+    <!-- Questions du quiz sélectionné -->
+    <div class="col-lg-7">
+      <div class="card-custom" id="questionsPanel" style="display:none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h5 class="mb-0" style="font-weight:700" id="selectedQuizTitle">Questions</h5>
+            <small class="text-muted" id="selectedQuizMeta"></small>
+          </div>
+          <button class="btn-primary-custom" onclick="openAddQuestion()">
+            <i class="bi bi-plus-lg"></i> Ajouter une question
+          </button>
+        </div>
+        <div id="questionsList"></div>
+      </div>
+      <div class="card-custom" id="emptyPanel">
+        <div class="empty-state">
+          <i class="bi bi-mouse2"></i>
+          <p>Sélectionnez un quiz pour voir et gérer ses questions</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Modal Créer Quiz -->
+<div class="modal fade" id="quizModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="quizModalTitle">Nouveau Quiz</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-600">Titre du quiz</label>
+          <input type="text" class="form-control" id="quizTitre" placeholder="Ex: Quiz Module 1 - Introduction" required>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-600">Formation</label>
+            <select class="form-select" id="quizFormation" onchange="loadModulesForQuiz()">
+              <option value="">-- Choisir --</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-600">Module</label>
+            <select class="form-select" id="quizModule">
+              <option value="">-- Choisir --</option>
+            </select>
+          </div>
+        </div>
+        <div class="row g-3 mt-1">
+          <div class="col-md-6">
+            <label class="form-label fw-600">Type</label>
+            <select class="form-select" id="quizType">
+              <option value="debut">🚀 Début de formation</option>
+              <option value="module" selected>📚 Fin de module</option>
+              <option value="fin">🏆 Fin de formation</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-600">Score minimum (%)</label>
+            <input type="number" class="form-control" id="quizScore" value="70" min="0" max="100">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button class="btn-primary-custom" onclick="saveQuiz()">Créer le quiz</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ajouter Question -->
+<div class="modal fade" id="questionModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Ajouter une question</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">Type de question</label>
+          <div class="d-flex gap-2 flex-wrap">
+            <button type="button" class="btn btn-outline-primary active" id="btnQCM" onclick="setQuestionType('qcm')">
+              <i class="bi bi-list-check"></i> QCM (4 choix)
+            </button>
+            <button type="button" class="btn btn-outline-success" id="btnVF" onclick="setQuestionType('vrai_faux')">
+              <i class="bi bi-toggle-on"></i> Vrai / Faux
+            </button>
+            <button type="button" class="btn btn-outline-warning" id="btnTL" onclick="setQuestionType('texte_libre')">
+              <i class="bi bi-pencil"></i> Texte libre
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">Question</label>
+          <textarea class="form-control" id="questionTexte" rows="3" placeholder="Écrivez votre question ici..." required></textarea>
+        </div>
+
+        <!-- Options QCM -->
+        <div id="optionsQCM">
+          <label class="form-label fw-bold">Options de réponse</label>
+          <div class="options-grid">
+            <div>
+              <label class="form-label text-muted" style="font-size:0.8rem">Option A</label>
+              <input type="text" class="form-control" id="optA" placeholder="Option A">
+            </div>
+            <div>
+              <label class="form-label text-muted" style="font-size:0.8rem">Option B</label>
+              <input type="text" class="form-control" id="optB" placeholder="Option B">
+            </div>
+            <div>
+              <label class="form-label text-muted" style="font-size:0.8rem">Option C</label>
+              <input type="text" class="form-control" id="optC" placeholder="Option C (optionnel)">
+            </div>
+            <div>
+              <label class="form-label text-muted" style="font-size:0.8rem">Option D</label>
+              <input type="text" class="form-control" id="optD" placeholder="Option D (optionnel)">
+            </div>
+          </div>
+          <div class="mt-3">
+            <label class="form-label fw-bold">Bonne réponse</label>
+            <select class="form-select" id="bonneReponseQCM">
+              <option value="a">Option A</option>
+              <option value="b">Option B</option>
+              <option value="c">Option C</option>
+              <option value="d">Option D</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Options Vrai/Faux -->
+        <div id="optionsVF" style="display:none">
+          <label class="form-label fw-bold">Bonne réponse</label>
+          <div class="d-flex gap-3">
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="vfReponse" id="vfVrai" value="vrai" checked>
+              <label class="form-check-label" for="vfVrai">✅ Vrai</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="vfReponse" id="vfFaux" value="faux">
+              <label class="form-check-label" for="vfFaux">❌ Faux</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Texte libre -->
+        <div id="optionsTL" style="display:none">
+          <label class="form-label fw-bold">Réponse attendue (pour correction)</label>
+          <input type="text" class="form-control" id="reponseTexte" placeholder="La réponse correcte attendue...">
+          <small class="text-muted">Cette réponse sera utilisée pour la correction automatique</small>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button class="btn-primary-custom" onclick="saveQuestion()">Ajouter la question</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="config.js"></script>
+<script>
+  const token = localStorage.getItem('token');
+  if (!token) window.location.href = '../login.html';
+
+  const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+
+  let allQuizzes = [];
+  let allFormations = [];
+  let selectedQuizId = null;
+  let currentQuestionType = 'qcm';
+  let selectedFormationFilter = ''; 
+
+// ── INIT ──
+  async function init() {
+    await loadFormations();
+    await loadQuizzes();
+  }
+
+// ── FORMATIONS ──
+ async function loadFormations() {
+  try {
+    const res = await fetch(API_URL + '/api/formations', { headers });
+    allFormations = res.ok ? await res.json() : [];
+    
+    const sel = document.getElementById('quizFormation');
+    sel.innerHTML = '<option value="">-- Choisir une formation --</option>' +
+      allFormations.map(f => `<option value="${f.id}">${f.titre}</option>`).join('');
+    
+    const filterSel = document.getElementById('filterFormation');
+    filterSel.innerHTML = '<option value="">-- Toutes les formations --</option>' +
+      allFormations.map(f => `<option value="${f.id}">${f.titre}</option>`).join('');
+      
+  } catch(e) { console.error(e); }
+}
+
+function filterQuizzesByFormation() {
+  selectedFormationFilter = document.getElementById('filterFormation').value;
+  renderQuizzes();
+}
+
+  async function loadModulesForQuiz() {
+    const fid = document.getElementById('quizFormation').value;
+    const sel = document.getElementById('quizModule');
+    sel.innerHTML = '<option value="">-- Choisir un module --</option>';
+    if (!fid) return;
+    try {
+      const res = await fetch(API_URL + '/api/formations/' + fid + '/modules', { headers });
+      const mods = res.ok ? await res.json() : [];
+      sel.innerHTML = '<option value="">-- Choisir un module --</option>' +
+      mods.map(m => `<option value="${m.id}">${m.titre}</option>`).join('');
+    } catch(e) { console.error(e); }
+  }
+
+// ── QUIZ ──
+  async function loadQuizzes() {
+    try {
+      const res = await fetch(API_URL + '/api/quiz', { headers });
+      allQuizzes = res.ok ? await res.json() : [];
+      renderQuizzes();
+    } catch(e) { allQuizzes = []; renderQuizzes(); }
+  }
+
+  function filterQuizzes() {
+    renderQuizzes();
+  }
+
+function renderQuizzes() {
+  const search = document.getElementById('searchQuiz').value.toLowerCase();
+  
+  // Filtrer par formation d'abord
+  let filtered = allQuizzes.filter(q => {
+    // Filtre par recherche
+    if (!q.titre.toLowerCase().includes(search)) return false;
+    // Filtre par formation (si un filtre est sélectionné)
+    if (selectedFormationFilter && q.formation_id != selectedFormationFilter) return false;
+    return true;
+  });
+  
+  // Grouper par formation
+  const quizzesByFormation = {};
+  filtered.forEach(q => {
+    const formationId = q.formation_id || 'sans_formation';
+    if (!quizzesByFormation[formationId]) {
+      quizzesByFormation[formationId] = {
+        formation_id: formationId,
+        formation_titre: getFormationTitre(formationId),
+        quizzes: []
+      };
+    }
+    quizzesByFormation[formationId].quizzes.push(q);
+  });
+  
+  document.getElementById('quizCount').textContent = filtered.length;
+  const list = document.getElementById('quizList');
+  
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty-state"><i class="bi bi-inbox"></i><p>Aucun quiz</p></div>`;
+    return;
+  }
+  
+  let html = '';
+  
+  // Pour chaque formation
+  for (const formationId in quizzesByFormation) {
+    const group = quizzesByFormation[formationId];
+    const formationTitre = group.formation_titre;
+    
+    // Organiser les quiz par type dans cette formation
+    const quizzesByType = {
+      debut: [],
+      chapitre: [],
+      module: [],
+      fin: []
+    };
+    
+    group.quizzes.forEach(q => {
+      if (q.type === 'debut') quizzesByType.debut.push(q);
+      else if (q.type === 'fin') quizzesByType.fin.push(q);
+      else if (q.type === 'cas_pratique') quizzesByType.chapitre.push(q);
+      else quizzesByType.module.push(q);
+    });
+    
+    // En-tête de la formation
+    html += `<div style="margin-bottom: 20px;">
+      <div style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px;">
+        <i class="bi bi-building"></i> <strong>${formationTitre}</strong>
+        <span class="badge bg-light text-dark ms-2">${group.quizzes.length} quiz</span>
+      </div>`;
+    
+    // Évaluation initiale
+    if (quizzesByType.debut.length > 0) {
+      html += `<div style="margin-left: 12px; margin-bottom: 12px;">
+        <div style="background: #e8eff7; padding: 6px 12px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem;">
+          <i class="bi bi-flag-fill" style="color: var(--primary);"></i> Évaluation initiale
+        </div>
+        ${quizzesByType.debut.map(q => renderQuizCard(q)).join('')}
+      </div>`;
+    }
+    
+    // Quiz par chapitre
+    if (quizzesByType.chapitre.length > 0) {
+      html += `<div style="margin-left: 12px; margin-bottom: 12px;">
+        <div style="background: #e8f7ee; padding: 6px 12px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem;">
+          <i class="bi bi-folder" style="color: #28a745;"></i> Quiz par chapitre
+        </div>
+        ${quizzesByType.chapitre.map(q => renderQuizCard(q)).join('')}
+      </div>`;
+    }
+    
+    // Quiz de modules
+    if (quizzesByType.module.length > 0) {
+      html += `<div style="margin-left: 12px; margin-bottom: 12px;">
+        <div style="background: #fff3cd; padding: 6px 12px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem;">
+          <i class="bi bi-collection" style="color: #856404;"></i> Quiz de modules
+        </div>
+        ${quizzesByType.module.map(q => renderQuizCard(q)).join('')}
+      </div>`;
+    }
+    
+    // Évaluation finale
+    if (quizzesByType.fin.length > 0) {
+      html += `<div style="margin-left: 12px; margin-bottom: 12px;">
+        <div style="background: #e8eff7; padding: 6px 12px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem;">
+          <i class="bi bi-trophy-fill" style="color: var(--gold);"></i> Évaluation finale
+        </div>
+        ${quizzesByType.fin.map(q => renderQuizCard(q)).join('')}
+      </div>`;
+    }
+    
+    html += `</div>`; // fin formation
+  }
+  
+  list.innerHTML = html;
+}
+
+// Fonction helper pour obtenir le titre d'une formation
+function getFormationTitre(formationId) {
+  if (formationId === 'sans_formation') return '📌 Quiz non rattachés';
+  const formation = allFormations.find(f => f.id == formationId);
+  return formation ? formation.titre : `Formation #${formationId}`;
+}
+
+// Fonction helper pour afficher une carte quiz
+function renderQuizCard(q) {
+  // Déterminer le type d'affichage
+  let typeDisplay = '';
+  let typeClass = '';
+  
+  if (q.type === 'debut') {
+    typeDisplay = 'Évaluation initiale';
+    typeClass = 'badge-eval';
+  } else if (q.type === 'fin') {
+    typeDisplay = 'Évaluation finale';
+    typeClass = 'badge-eval';
+  } else if (q.type === 'cas_pratique') {
+    typeDisplay = q.cas_type === 'projet' ? '📁 Projet pratique' : '📝 Quiz chapitre';
+    typeClass = 'badge-cas';
+  } else {
+    typeDisplay = 'Quiz module';
+    typeClass = 'badge-quiz';
+  }
+
+  return `
+    <div class="card-custom" style="cursor:pointer;border:2px solid ${selectedQuizId == q.id ? 'var(--primary)' : 'var(--border)'};margin-bottom:10px;padding:14px" onclick="selectQuiz(${q.id})">
+      <div class="d-flex justify-content-between align-items-start">
+        <div style="flex:1">
+          <div class="quiz-title">${q.titre}</div>
+          <div class="quiz-meta">
+            <span class="badge-type ${typeClass}" style="background:${q.type === 'cas_pratique' ? '#d4edda' : '#e8eff7'}">${typeDisplay}</span>
+            <span class="ms-2">Score min: ${q.score_minimum || 70}%</span>
+          </div>
+        </div>
+        <button class="btn-sm-action" style="background:#fef2f2;color:#ef4444" onclick="event.stopPropagation();deleteQuiz(${q.id})">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function openCreateQuiz() {
+  document.getElementById('quizTitre').value = '';
+  document.getElementById('quizFormation').value = '';
+  document.getElementById('quizModule').innerHTML = '<option value="">-- Choisir --</option>';
+  document.getElementById('quizType').value = 'module';
+  document.getElementById('quizScore').value = 70;
+  new bootstrap.Modal(document.getElementById('quizModal')).show();
+}
+
+async function saveQuiz() {
+  const titre = document.getElementById('quizTitre').value.trim();
+  const formation_id = document.getElementById('quizFormation').value;
+  const module_id = document.getElementById('quizModule').value;
+  const type = document.getElementById('quizType').value;
+  const score_minimum = document.getElementById('quizScore').value;
+
+  if (!titre) { alert('Le titre est requis'); return; }
+  
+  if ((type === 'debut' || type === 'fin') && !formation_id) {
+    alert('Veuillez sélectionner une formation pour ce type de quiz');
+    return;
+  }
+
+  try {
+    const res = await fetch(API_URL + '/api/quiz', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ 
+        titre, 
+        formation_id: formation_id || null,
+        module_id: module_id || null, 
+        type, 
+        score_minimum 
+      })
+    });
+
+    if (res.ok) {
+      bootstrap.Modal.getInstance(document.getElementById('quizModal')).hide();
+      await loadQuizzes();
+      alert('✅ Quiz créé avec succès !');
+    } else {
+      const err = await res.json();
+      alert('Erreur: ' + (err.message || 'Erreur création'));
+    }
+  } catch(e) { alert('Erreur: ' + e.message); }
+}
+
+// ── QUESTIONS ──
+async function selectQuiz(id) {
+  selectedQuizId = id;
+  const quiz = allQuizzes.find(q => q.id === id);
+  document.getElementById('selectedQuizTitle').textContent = '❓ ' + quiz.titre;
+  document.getElementById('selectedQuizMeta').textContent = `Type: ${quiz.type} | Score min: ${quiz.score_minimum}%`;
+  document.getElementById('questionsPanel').style.display = 'block';
+  document.getElementById('emptyPanel').style.display = 'none';
+  renderQuizzes();
+  await loadQuestions(id);
+}
+
+async function loadQuestions(quizId) {
+  try {
+    const res = await fetch(API_URL + '/api/quiz/' + quizId + '/questions', { headers });
+    const questions = res.ok ? await res.json() : [];
+    renderQuestions(questions);
+  } catch(e) { renderQuestions([]); }
+}
+
+function renderQuestions(questions) {
+  const list = document.getElementById('questionsList');
+  if (questions.length === 0) {
+    list.innerHTML = `<div class="empty-state"><i class="bi bi-question-lg"></i><p>Aucune question — ajoutez-en une !</p></div>`;
+    return;
+  }
+
+  list.innerHTML = questions.map((q, i) => {
+    const typeLabel = q.type_question === 'qcm' ? '<span class="badge-type badge-qcm">QCM</span>' :
+    q.type_question === 'vrai_faux' ? '<span class="badge-type badge-vf">Vrai/Faux</span>' :
+    '<span class="badge-type badge-tl">Texte libre</span>';
+
+    let optionsHtml = '';
+    if (q.type_question === 'qcm') {
+      const opts = [
+        { k: 'a', v: q.option_a }, { k: 'b', v: q.option_b },
+        { k: 'c', v: q.option_c }, { k: 'd', v: q.option_d }
+      ].filter(o => o.v);
+      optionsHtml = `<div class="mt-2 d-flex flex-wrap gap-2">` +
+      opts.map(o => `<span style="padding:4px 10px;border-radius:6px;font-size:0.8rem;background:${o.k===q.bonne_reponse?'#d4edda;color:#155724':'#f8f9fa;color:#666'}">${o.k.toUpperCase()}: ${o.v}</span>`).join('') +
+    `</div>`;
+  } else if (q.type_question === 'vrai_faux') {
+    optionsHtml = `<div class="mt-2"><span style="padding:4px 10px;border-radius:6px;font-size:0.8rem;background:#d4edda;color:#155724">✅ ${q.bonne_reponse}</span></div>`;
+  } else {
+    optionsHtml = `<div class="mt-2"><span style="padding:4px 10px;border-radius:6px;font-size:0.8rem;background:#fff3cd;color:#856404">💬 ${q.bonne_reponse}</span></div>`;
+  }
+
+  return `
+      <div class="question-block">
+        <div class="d-flex justify-content-between align-items-start">
+          <div class="question-num">Question ${i + 1} ${typeLabel}</div>
+          <button class="btn-sm-action" style="background:#fef2f2;color:#ef4444" onclick="deleteQuestion(${q.id})">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+        <p style="margin:0;font-size:0.9rem">${q.question}</p>
+        ${optionsHtml}
+      </div>
+  `;
+}).join('');
+}
+
+function openAddQuestion() {
+  if (!selectedQuizId) return;
+  document.getElementById('questionTexte').value = '';
+  document.getElementById('optA').value = '';
+  document.getElementById('optB').value = '';
+  document.getElementById('optC').value = '';
+  document.getElementById('optD').value = '';
+  document.getElementById('reponseTexte').value = '';
+  setQuestionType('qcm');
+  new bootstrap.Modal(document.getElementById('questionModal')).show();
+}
+
+function setQuestionType(type) {
+  currentQuestionType = type;
+  document.getElementById('optionsQCM').style.display = type === 'qcm' ? 'block' : 'none';
+  document.getElementById('optionsVF').style.display = type === 'vrai_faux' ? 'block' : 'none';
+  document.getElementById('optionsTL').style.display = type === 'texte_libre' ? 'block' : 'none';
+
+  document.getElementById('btnQCM').className = 'btn ' + (type==='qcm' ? 'btn-primary' : 'btn-outline-primary');
+  document.getElementById('btnVF').className = 'btn ' + (type==='vrai_faux' ? 'btn-success' : 'btn-outline-success');
+  document.getElementById('btnTL').className = 'btn ' + (type==='texte_libre' ? 'btn-warning' : 'btn-outline-warning');
+}
+
+async function saveQuestion() {
+  const question = document.getElementById('questionTexte').value.trim();
+  if (!question) { alert('La question est requise'); return; }
+
+  let payload = { question, type_question: currentQuestionType };
+
+  if (currentQuestionType === 'qcm') {
+    const optA = document.getElementById('optA').value.trim();
+    const optB = document.getElementById('optB').value.trim();
+    if (!optA || !optB) { alert('Options A et B requises'); return; }
+    payload.option_a = optA;
+    payload.option_b = optB;
+    payload.option_c = document.getElementById('optC').value.trim() || null;
+    payload.option_d = document.getElementById('optD').value.trim() || null;
+    payload.bonne_reponse = document.getElementById('bonneReponseQCM').value;
+
+  } else if (currentQuestionType === 'vrai_faux') {
+    payload.option_a = 'Vrai';
+    payload.option_b = 'Faux';
+    payload.bonne_reponse = document.querySelector('input[name="vfReponse"]:checked').value;
+
+  } else {
+    const rep = document.getElementById('reponseTexte').value.trim();
+    if (!rep) { alert('La réponse attendue est requise'); return; }
+    payload.bonne_reponse = rep;
+  }
+
+  try {
+    const res = await fetch(API_URL + '/api/quiz/' + selectedQuizId + '/questions', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload)
+    });
+
+    if (res.ok) {
+      bootstrap.Modal.getInstance(document.getElementById('questionModal')).hide();
+      await loadQuestions(selectedQuizId);
+    } else {
+      const err = await res.json();
+      alert('Erreur: ' + (err.message || 'Erreur'));
+    }
+  } catch(e) { alert('Erreur: ' + e.message); }
+}
+
+async function deleteQuestion(id) {
+  if (!confirm('Supprimer cette question ?')) return;
+  try {
+    const res = await fetch(API_URL + '/api/quiz/questions/' + id, { method: 'DELETE', headers });
+    if (res.ok) await loadQuestions(selectedQuizId);
+  } catch(e) { alert('Erreur: ' + e.message); }
+}
+
+init();
+</script>
+</body>
+</html>

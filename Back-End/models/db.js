@@ -1,7 +1,9 @@
 const mysql = require('mysql2');
 const dotenv = require('dotenv');
+const path = require('path');
 
-dotenv.config();
+const envFile = process.env.ENV_FILE || '.env';
+dotenv.config({ path: path.resolve(__dirname, '..', envFile) });
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST,

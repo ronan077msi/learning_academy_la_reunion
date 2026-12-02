@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Modules & Leçons | Learning Academy Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1a3a6b;
+      --primary-dark: #0d2144;
+      --gold: #c9a84c;
+      --text: #2c2c2c;
+      --muted: #6c757d;
+      --bg-light: #f4f6fb;
+      --border: #e0e0e0;
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial;
+      background: var(--bg-light);
+      color: var(--text);
+    }
+
+    .navbar {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .navbar-brand {
+      font-weight: 900;
+      font-size: 1.3rem;
+      color: var(--primary) !important;
+    }
+
+    .navbar-brand span { color: var(--gold); }
+
+    .page-header {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      margin-bottom: 32px;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .breadcrumb-custom {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .breadcrumb-item {
+      padding: 6px 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border-radius: 6px;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .breadcrumb-item.active {
+      background: var(--gold);
+      color: #000;
+    }
+
+    .hierarchy-container {
+      display: grid;
+      gap: 24px;
+    }
+
+    .hierarchy-section {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+
+    .section-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .section-title {
+      font-weight: 600;
+      font-size: 1rem;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .add-btn {
+      background: white;
+      color: var(--primary);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .add-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 2px 8px rgba(255,255,255,0.2);
+    }
+
+    .items-list {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .item {
+      background: var(--bg-light);
+      border-left: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .item:hover {
+      background: #e8ecf4;
+      box-shadow: 0 2px 8px rgba(26,58,107,0.1);
+    }
+
+    .item.selected {
+      background: #d1e7f5;
+      border-left-color: var(--gold);
+      font-weight: 600;
+    }
+
+    .item-info {
+      flex: 1;
+    }
+
+    .item-title {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .item-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.9rem;
+    }
+
+    .btn-icon:hover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .btn-icon.delete:hover {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state i {
+      font-size: 2.5rem;
+      opacity: 0.3;
+      margin-bottom: 12px;
+    }
+
+    /* Modal customization */
+    .modal-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+    }
+
+    .modal-header .btn-close {
+      filter: invert(1);
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-control, .form-select {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,58,107,0.1);
+      outline: none;
+    }
+
+    .btn-save {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-save:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(26,58,107,0.2);
+      color: white;
+    }
+
+    .selector-box {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    @media (max-width: 768px) {
+      .hierarchy-container {
+        gap: 16px;
+      }
+      
+      .breadcrumb-custom {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      
+      .item-actions {
+        align-self: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+      <a class="navbar-brand" href="dashboard.html"><i class="bi bi-book"></i> Learning <span>Academy</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navAdmin">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navAdmin">
+        <ul class="navbar-nav ms-auto gap-2">
+          <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-graph-up"></i> Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="formations.html"><i class="bi bi-book"></i> Formations</a></li>
+          <li class="nav-item"><a class="nav-link" href="chapitres.html"><i class="bi bi-bookmarks"></i> Chapitres</a></li>
+          <li class="nav-item"><a class="nav-link active" href="modules.html"><i class="bi bi-layers"></i> Modules/Leçons</a></li>
+          <li class="nav-item"><a class="nav-link" href="quiz.html"><i class="bi bi-question-circle"></i> Quiz</a></li>
+          <li class="nav-item"><a class="nav-link" href="../login.html" onclick="localStorage.clear();return true;"><i class="bi bi-box-arrow-right"></i> Déconnecter</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="container-fluid px-3 px-lg-4">
+      <h1 class="page-title"><i class="bi bi-layers-fill"></i> Gestion Modules & Leçons</h1>
+      <p style="color: var(--muted); margin: 8px 0 0 0; font-size: 0.9rem;">Hiérarchie complète: Formation → Chapitre → Module → Leçon</p>
+    </div>
+  </div>
+
+  <main class="container-fluid px-3 px-lg-4 mb-5">
+    <!-- Formation Selector -->
+    <div class="selector-box">
+      <label class="form-label"><i class="bi bi-book-half"></i> Sélectionner une formation</label>
+      <select class="form-select" id="formationSelect" onchange="loadFormationData()">
+        <option value="">— Sélectionner une formation —</option>
+      </select>
+    </div>
+
+    <!-- Breadcrumb -->
+    <div id="breadcrumb" class="breadcrumb-custom" style="display: none;">
+      <span id="breadcrumbText"></span>
+    </div>
+
+    <!-- Hierarchy -->
+    <div class="hierarchy-container" id="hierarchyContainer"></div>
+  </main>
+
+  <!-- Modal Module -->
+  <div class="modal fade" id="moduleModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Ajouter/Éditer Module</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group mb-3">
+            <label class="form-label">Chapitre</label>
+            <select class="form-select" id="moduleChapitre" required>
+              <option value="">— Sélectionner —</option>
+            </select>
+          </div>
+          <div class="form-group mb-3">
+            <label class="form-label">Titre</label>
+            <input type="text" class="form-control" id="moduleTitre" required>
+          </div>
+          <div class="form-group mb-3">
+            <label class="form-label">Ordre</label>
+            <input type="number" class="form-control" id="moduleOrdre" value="1" min="1">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="button" class="btn-save" onclick="saveModule()">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Leçon -->
+  <div class="modal fade" id="leconModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Ajouter/Éditer Leçon</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group mb-3">
+            <label class="form-label">Module</label>
+            <select class="form-select" id="leconModule" required>
+              <option value="">— Sélectionner —</option>
+            </select>
+          </div>
+          <div class="form-group mb-3">
+            <label class="form-label">Titre</label>
+            <input type="text" class="form-control" id="leconTitre" required>
+          </div>
+          <div class="form-group mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" id="leconDesc" rows="3"></textarea>
+          </div>
+          <div class="form-group mb-3">
+            <label class="form-label">Ordre</label>
+            <input type="number" class="form-control" id="leconOrdre" value="1" min="1">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="button" class="btn-save" onclick="saveLecon()">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="config.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '../login.html';
+
+    const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+    
+    let formations = [];
+    let chapitres = [];
+    let modules = [];
+    let lecons = [];
+    let currentFormationId = null;
+    let editingModuleId = null;
+    let editingLeconId = null;
+
+    async function loadFormations() {
+      try {
+        const res = await fetch(API_URL + '/api/cours', { headers });
+        if (!res.ok) throw new Error('Formations API: ' + res.status);
+        formations = await res.json() || [];
+        const select = document.getElementById('formationSelect');
+        formations.forEach(f => {
+          const opt = document.createElement('option');
+          opt.value = f.id;
+          opt.text = f.titre;
+          select.appendChild(opt);
+        });
+      } catch (err) {
+        console.error('Erreur formations:', err);
+      }
+    }
+
+    async function loadFormationData() {
+      currentFormationId = document.getElementById('formationSelect').value;
+      if (!currentFormationId) {
+        document.getElementById('hierarchyContainer').innerHTML = '';
+        document.getElementById('breadcrumb').style.display = 'none';
+        return;
+      }
+
+      try {
+        // Charger chapitres
+        const chapRes = await fetch(API_URL + '/api/chapitres?formation_id=' + currentFormationId, { headers });
+        if (!chapRes.ok) throw new Error('Chapitres API: ' + chapRes.status);
+        chapitres = await chapRes.json() || [];
+
+        // Charger modules
+        const modRes = await fetch(API_URL + '/api/modules?formation_id=' + currentFormationId, { headers });
+        if (!modRes.ok) throw new Error('Modules API: ' + modRes.status);
+        modules = await modRes.json() || [];
+
+        // Charger leçons
+        const lecRes = await fetch(API_URL + '/api/lecons?formation_id=' + currentFormationId, { headers });
+        if (!lecRes.ok) throw new Error('Leçons API: ' + lecRes.status);
+        lecons = await lecRes.json() || [];
+
+        // Update modal selects
+        updateModalSelects();
+
+        // Render hierarchy
+        renderHierarchy();
+
+        // Show breadcrumb
+        const formation = formations.find(f => f.id == currentFormationId);
+        document.getElementById('breadcrumbText').textContent = '📚 ' + (formation?.titre || 'Formation');
+        document.getElementById('breadcrumb').style.display = 'flex';
+      } catch (err) {
+        console.error('Erreur loading data:', err);
+        alert('Erreur lors du chargement des données:\n' + err.message);
+      }
+    }
+
+    function updateModalSelects() {
+      // Update module chapitre select
+      const chapSelect = document.getElementById('moduleChapitre');
+      chapSelect.innerHTML = '<option value="">— Sélectionner —</option>';
+      chapitres.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.text = c.titre;
+        chapSelect.appendChild(opt);
+      });
+
+      // Update leçon module select
+      const modSelect = document.getElementById('leconModule');
+      modSelect.innerHTML = '<option value="">— Sélectionner —</option>';
+      modules.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.text = m.titre;
+        modSelect.appendChild(opt);
+      });
+    }
+
+    function renderHierarchy() {
+      let html = '';
+
+      chapitres.forEach(chapitre => {
+        const chapModules = modules.filter(m => m.chapitre_id === chapitre.id);
+        
+        html += `
+          <div class="hierarchy-section">
+            <div class="section-header">
+              <h3 class="section-title">
+                <i class="bi bi-bookmark-fill"></i> ${chapitre.titre}
+              </h3>
+              <button class="add-btn" onclick="openModuleModal(${chapitre.id})">
+                <i class="bi bi-plus-lg"></i> Module
+              </button>
+            </div>
+            <div class="items-list">
+        `;
+
+        if (chapModules.length === 0) {
+          html += '<div class="empty-state"><p>Aucun module. Cliquez sur "Module" pour en ajouter.</p></div>';
+        } else {
+          chapModules.forEach(module => {
+            const modLecons = lecons.filter(l => l.module_id === module.id);
+            
+            html += `
+              <div class="item">
+                <div class="item-info">
+                  <div class="item-title">📦 ${module.titre}</div>
+                  <div class="item-meta">${modLecons.length} leçon(s) • Ordre: ${module.ordre || 1}</div>
+            `;
+
+            if (modLecons.length > 0) {
+              html += '<div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 0.85rem;">';
+              modLecons.forEach(l => {
+                html += `<div style="margin: 4px 0; color: var(--muted);">📄 ${l.titre}</div>`;
+              });
+              html += '</div>';
+            }
+
+            html += `
+                </div>
+                <div class="item-actions">
+                  <button class="btn-icon" onclick="editModule(${module.id})" title="Éditer"><i class="bi bi-pencil"></i></button>
+                  <button class="btn-icon" onclick="addLecon(${module.id})" title="Ajouter leçon"><i class="bi bi-file-earmark-plus"></i></button>
+                  <button class="btn-icon delete" onclick="deleteModule(${module.id})" title="Supprimer"><i class="bi bi-trash"></i></button>
+                </div>
+              </div>
+            `;
+          });
+        }
+
+        html += '</div></div>';
+      });
+
+      document.getElementById('hierarchyContainer').innerHTML = html || '<div class="empty-state"><i class="bi bi-inbox"></i><p>Sélectionnez une formation pour visualiser la hiérarchie</p></div>';
+    }
+
+    function openModuleModal(chapitreId) {
+      editingModuleId = null;
+      document.getElementById('moduleChapitre').value = chapitreId;
+      document.getElementById('moduleTitre').value = '';
+      document.getElementById('moduleOrdre').value = '1';
+      new bootstrap.Modal(document.getElementById('moduleModal')).show();
+    }
+
+    function editModule(moduleId) {
+      const mod = modules.find(m => m.id === moduleId);
+      if (mod) {
+        editingModuleId = moduleId;
+        document.getElementById('moduleChapitre').value = mod.chapitre_id;
+        document.getElementById('moduleTitre').value = mod.titre;
+        document.getElementById('moduleOrdre').value = mod.ordre || 1;
+        new bootstrap.Modal(document.getElementById('moduleModal')).show();
+      }
+    }
+
+    async function saveModule() {
+      const chapitreId = document.getElementById('moduleChapitre').value;
+      const titre = document.getElementById('moduleTitre').value;
+      const ordre = parseInt(document.getElementById('moduleOrdre').value);
+
+      if (!titre || !chapitreId) {
+        alert('Tous les champs sont requis');
+        return;
+      }
+
+      try {
+        const method = editingModuleId ? 'PUT' : 'POST';
+        const url = editingModuleId ? 
+          API_URL + '/api/modules/' + editingModuleId : 
+          API_URL + '/api/modules';
+
+        const res = await fetch(url, {
+          method,
+          headers,
+          body: JSON.stringify({ chapitre_id: chapitreId, titre, ordre })
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({ message: 'Erreur ' + res.status }));
+          throw new Error(errData.message || 'Erreur lors de la sauvegarde');
+        }
+        bootstrap.Modal.getInstance(document.getElementById('moduleModal')).hide();
+        loadFormationData();
+      } catch (err) {
+        console.error('Erreur:', err);
+        alert('Erreur: ' + err.message);
+      }
+    }
+
+    async function deleteModule(moduleId) {
+      if (!confirm('Êtes-vous sûr de vouloir supprimer ce module et toutes ses leçons?')) return;
+
+      try {
+        const res = await fetch(API_URL + '/api/modules/' + moduleId, {
+          method: 'DELETE',
+          headers
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({ message: 'Erreur ' + res.status }));
+          throw new Error(errData.message || 'Erreur lors de la suppression');
+        }
+        loadFormationData();
+      } catch (err) {
+        console.error('Erreur:', err);
+        alert('Erreur: ' + err.message);
+      }
+    }
+
+    function addLecon(moduleId) {
+      editingLeconId = null;
+      document.getElementById('leconModule').value = moduleId;
+      document.getElementById('leconTitre').value = '';
+      document.getElementById('leconDesc').value = '';
+      document.getElementById('leconOrdre').value = '1';
+      new bootstrap.Modal(document.getElementById('leconModal')).show();
+    }
+
+    async function saveLecon() {
+      const moduleId = document.getElementById('leconModule').value;
+      const titre = document.getElementById('leconTitre').value;
+      const description = document.getElementById('leconDesc').value;
+      const ordre = parseInt(document.getElementById('leconOrdre').value);
+
+      if (!titre || !moduleId) {
+        alert('Titre et module sont requis');
+        return;
+      }
+
+      try {
+        const method = editingLeconId ? 'PUT' : 'POST';
+        const url = editingLeconId ? 
+          API_URL + '/api/lecons/' + editingLeconId : 
+          API_URL + '/api/lecons';
+
+        const res = await fetch(url, {
+          method,
+          headers,
+          body: JSON.stringify({ module_id: moduleId, titre, description, ordre })
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({ message: 'Erreur ' + res.status }));
+          throw new Error(errData.message || 'Erreur lors de la sauvegarde');
+        }
+        bootstrap.Modal.getInstance(document.getElementById('leconModal')).hide();
+        loadFormationData();
+      } catch (err) {
+        console.error('Erreur:', err);
+        alert('Erreur: ' + err.message);
+      }
+    }
+
+    // Init
+    loadFormations();
+  </script>
+  <script src="../chatbot.js"></script>
+</body>
+</html>

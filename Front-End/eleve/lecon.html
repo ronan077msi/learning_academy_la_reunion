@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leçon | Learning Academy</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void:       #0a0a0f;
+      --bg-deep:       #0f0f18;
+      --bg-card:       #14141f;
+      --bg-raised:     #1a1a2a;
+      --bg-hover:      #20202f;
+      --border-subtle: rgba(255,255,255,0.06);
+      --border-mid:    rgba(255,255,255,0.12);
+      --gold:          #c9a84c;
+      --gold-light:    #e2c97e;
+      --gold-dim:      rgba(201,168,76,0.15);
+      --teal:          #4ecdc4;
+      --teal-dim:      rgba(78,205,196,0.12);
+      --text-primary:  #f0ede4;
+      --text-muted:    #8a8a9a;
+      --text-dim:      #555568;
+      --radius-sm:     6px;
+      --radius-md:     12px;
+      --radius-lg:     18px;
+      --shadow-card:   0 4px 24px rgba(0,0,0,0.4);
+      --shadow-glow:   0 0 40px rgba(201,168,76,0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-void);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-size: 150px 150px;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    #sidebar {
+      position: fixed; left: 0; top: 0; bottom: 0;
+      width: 260px;
+      background: var(--bg-deep);
+      border-right: 1px solid var(--border-subtle);
+      z-index: 100;
+      display: flex; flex-direction: column;
+      transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .sidebar-logo {
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .logo-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .logo-text span { color: var(--gold); }
+    .logo-badge {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+      font-family: 'DM Mono', monospace;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .sidebar-section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 20px 24px 8px;
+    }
+
+    .nav-item-custom {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 24px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-radius: 0;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      position: relative;
+      border: none; background: none; width: 100%; text-align: left;
+    }
+
+    .nav-item-custom:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .nav-item-custom.active {
+      color: var(--gold-light);
+      background: var(--gold-dim);
+    }
+
+    .nav-item-custom.active::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--gold);
+      border-radius: 0 2px 2px 0;
+    }
+
+    .nav-item-custom i { font-size: 1rem; flex-shrink: 0; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 20px 24px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .user-card {
+      display: flex; align-items: center; gap: 12px;
+    }
+
+    .user-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold) 0%, #8b5e2a 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 700;
+      color: var(--bg-void);
+      flex-shrink: 0;
+    }
+
+    .user-name { font-size: 0.85rem; font-weight: 600; line-height: 1.2; }
+    .user-role { font-size: 0.7rem; color: var(--text-dim); }
+
+    #main {
+      margin-left: 260px;
+      min-height: 100vh;
+      position: relative; z-index: 1;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 32px;
+      height: 64px;
+      display: flex; align-items: center; justify-content: flex-end;
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+    .icon-btn {
+      width: 38px; height: 38px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      text-decoration: none;
+    }
+
+    .icon-btn:hover { border-color: var(--border-mid); color: var(--text-primary); }
+
+    .lesson-container {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 24px;
+      padding: 32px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .lesson-main {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .video-container {
+      background: #000;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .video-container iframe, .video-container video {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .video-placeholder {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #1a0f2e, #2d1b4e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      flex-direction: column;
+    }
+
+    .lesson-content { padding: 32px; }
+
+    .lesson-header {
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 16px;
+    }
+
+    .lesson-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .lesson-meta {
+      display: flex;
+      gap: 16px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .lesson-body {
+      line-height: 1.8;
+      margin-bottom: 32px;
+    }
+
+    .lesson-body p { margin-bottom: 16px; }
+    .lesson-body h3 { font-size: 1.3rem; margin: 24px 0 12px; color: var(--gold-light); }
+
+    .lesson-footer {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-subtle);
+      margin-top: 32px;
+    }
+
+    .btn-nav {
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .btn-prev {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-mid);
+    }
+
+    .btn-prev:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .btn-prev:disabled, .btn-next:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-complete {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      flex-grow: 1;
+    }
+
+    .btn-complete.completed {
+      background: #374151;
+      cursor: default;
+    }
+
+    .btn-next {
+      background: linear-gradient(135deg, var(--gold), #a07428);
+      color: var(--bg-void);
+    }
+
+    .lesson-sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+    .sidebar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      background: var(--bg-raised);
+      padding: 12px 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .sidebar-body { padding: 16px; }
+
+    .progress-bar-custom {
+      height: 6px;
+      background: var(--bg-raised);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      border-radius: 3px;
+      transition: width 0.3s;
+    }
+
+    .lesson-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .lesson-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-left: 3px solid transparent;
+    }
+
+    .lesson-item:hover { background: var(--bg-hover); }
+    .lesson-item.active { background: var(--gold-dim); border-left-color: var(--gold); }
+    .lesson-item.completed { opacity: 0.6; }
+
+    .resources-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .resources-list li { padding: 8px 0; border-bottom: 1px solid var(--border-subtle); }
+    .resources-list li:last-child { border-bottom: none; }
+    .resources-list a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+    }
+    .resources-list a:hover { color: var(--gold); }
+
+    .notes-section textarea {
+      width: 100%;
+      min-height: 100px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      resize: vertical;
+    }
+
+    .notes-save {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px;
+      background: var(--gold-dim);
+      color: var(--gold-light);
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .loading, .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .loading i, .empty-state i { font-size: 3rem; margin-bottom: 16px; opacity: 0.3; }
+
+    #mobile-toggle {
+      display: none;
+      position: fixed; top: 14px; left: 14px;
+      z-index: 200;
+      background: var(--bg-card);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-sm);
+      width: 40px; height: 40px;
+      align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text-primary);
+    }
+
+    @media (max-width: 768px) {
+      #sidebar { transform: translateX(-100%); }
+      #sidebar.open { transform: translateX(0); }
+      #main { margin-left: 0; }
+      .lesson-container { grid-template-columns: 1fr; padding: 16px; }
+      .lesson-content { padding: 20px; }
+      .lesson-title { font-size: 1.4rem; }
+      #mobile-toggle { display: flex; }
+    }
+  </style>
+</head>
+<body>
+
+  <button id="mobile-toggle" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-text">Learning<span>Academy</span></div>
+      <div class="logo-badge">E-Learning</div>
+    </div>
+    <div class="overflow-auto flex-grow-1">
+      <div class="sidebar-section-label">Principal</div>
+      <button class="nav-item-custom" onclick="window.location.href='dashboard.html'">
+        <i class="bi bi-grid-1x2"></i> Tableau de bord
+      </button>
+      <button class="nav-item-custom" onclick="window.location.href='formations.html'">
+        <i class="bi bi-collection-play"></i> Mes cours
+      </button>
+      <button class="nav-item-custom" onclick="window.location.href='formation.html'">
+        <i class="bi bi-compass"></i> Explorer
+      </button>
+      <button class="nav-item-custom" onclick="window.location.href='quiz-dash.html'">
+        <i class="bi bi-patch-question"></i> Quiz
+      </button>
+       <button class="nav-item-custom" onclick="window.location.href='cas-pratique-dash.html'">
+      <i class="bi bi-tools"></i> Cas pratique
+    </button>
+      <div class="sidebar-section-label">Progression</div>
+      <button class="nav-item-custom" onclick="window.location.href='certificats.html'">
+        <i class="bi bi-award"></i> Certificats
+      </button>
+      <button class="nav-item-custom" onclick="window.location.href='notes.html'">
+        <i class="bi bi-pencil-square"></i> Mes notes
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="userAvatar">JD</div>
+        <div>
+          <div class="user-name" id="userName">Chargement...</div>
+          <div class="user-role" id="userRole">Élève</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div class="topbar">
+      <div class="topbar-actions">
+        <div class="icon-btn" onclick="window.location.href='../login.html';localStorage.clear();">
+          <i class="bi bi-box-arrow-right"></i>
+        </div>
+        <div class="user-avatar" style="cursor:pointer" id="topbarAvatar">JD</div>
+      </div>
+    </div>
+
+    <div class="lesson-container">
+      <div class="lesson-main">
+        <div id="loadingContent" class="loading">
+          <i class="bi bi-hourglass-split"></i>
+          <p>Chargement de la leçon...</p>
+        </div>
+        <div id="lessonContent" style="display: none;">
+          <div class="video-container" id="videoContainer">
+            <div class="video-placeholder">
+              <i class="bi bi-play-circle" style="font-size: 3rem; margin-bottom: 12px;"></i>
+              <span>Lecteur vidéo</span>
+            </div>
+          </div>
+          <div class="lesson-content">
+            <div class="lesson-header">
+              <h1 class="lesson-title" id="lessonTitle"></h1>
+            </div>
+            <div class="lesson-body" id="lessonBody"></div>
+            <div class="lesson-footer">
+              <button class="btn-nav btn-prev" id="btnPrev" onclick="goToPrevious()">← Précédent</button>
+              <button class="btn-nav btn-complete" id="btnComplete" onclick="completeLesson()">✓ Marquer complétée</button>
+              <button class="btn-nav btn-next" id="btnNext" onclick="goToNext()">Suivant →</button>
+            </div>
+          </div>
+        </div>
+        <div id="errorContent" style="display: none;">
+          <div class="lesson-content"><div class="error-message" id="errorMessage"></div></div>
+        </div>
+      </div>
+
+      <div class="lesson-sidebar">
+        <div class="sidebar-card">
+          <div class="sidebar-header"><i class="bi bi-speedometer2"></i> Progression</div>
+          <div class="sidebar-body">
+            <div class="progress-bar-custom"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
+            <div class="d-flex justify-content-between mt-2">
+              <span id="progressText" style="font-size: 0.75rem;">0/0 leçons</span>
+              <span id="progressPercent" style="font-size: 0.75rem;">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="sidebar-header"><i class="bi bi-list-check"></i> Leçons</div>
+          <div class="sidebar-body">
+            <ul class="lesson-list" id="lessonsList"></ul>
+          </div>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="sidebar-header"><i class="bi bi-file-earmark-pdf"></i> Fichiers PDF</div>
+          <div class="sidebar-body">
+            <ul class="resources-list" id="filesList"><li>Aucun fichier</li></ul>
+          </div>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="sidebar-header"><i class="bi bi-pencil-square"></i> Mes notes</div>
+          <div class="sidebar-body">
+            <textarea id="notesText" placeholder="Prenez des notes..."></textarea>
+            <button class="notes-save" onclick="saveNotes()">💾 Enregistrer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../admin/config.js"></script>
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '../login.html';
+
+    let user = JSON.parse(localStorage.getItem('user') || '{}');
+    if (user.role !== 'eleve') {
+      localStorage.clear();
+      window.location.href = '../login.html';
+    }
+
+    const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+    const params = new URLSearchParams(window.location.search);
+    const formationId = params.get('formation_id');
+    const leconId = params.get('lecon');
+
+    const userInitial = (user.nom ? user.nom.charAt(0) : 'E').toUpperCase();
+    document.getElementById('userName').textContent = user.nom || 'Étudiant';
+    document.getElementById('userRole').textContent = 'Élève';
+    document.getElementById('userAvatar').textContent = userInitial;
+    document.getElementById('topbarAvatar').textContent = userInitial;
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    let allLessons = [];
+    let lessonHierarchy = {};
+    let currentIndex = 0;
+    let currentLesson = null;
+    let completedLessons = [];
+
+    async function loadCompletedLessons() {
+      try {
+        const res = await fetch(API_URL + '/api/eleves/' + user.id + '/completed-lessons', { headers });
+        if (res.ok) {
+          const data = await res.json();
+          completedLessons = data.map(p => p.lecon_id);
+        }
+      } catch(e) { console.error(e); }
+    }
+
+async function loadFormation() {
+  try {
+    document.getElementById('loadingContent').style.display = 'block';
+    document.getElementById('errorContent').style.display = 'none';
+    document.getElementById('lessonContent').style.display = 'none';
+
+    await loadCompletedLessons();
+
+    const res = await fetch(API_URL + '/api/sommaire/' + formationId, { headers });
+    if (!res.ok) throw new Error('Erreur chargement');
+
+    const sommaire = await res.json();
+    
+    window.currentSommaire = sommaire;
+
+    const quizDebut = sommaire.evaluations?.find(q => q.type === 'debut');
+    if (quizDebut) {
+      const checkRes = await fetch(API_URL + '/api/quiz/check/' + quizDebut.id + '/' + user.id, { headers });
+      const alreadyDone = checkRes.ok ? await checkRes.json() : { fait: false };
+      
+      if (!alreadyDone.fait) {
+        const confirmStart = confirm(`🎯 Évaluation initiale\n\nUn quiz de positionnement vous attend pour commencer cette formation.\n\nVoulez-vous le démarrer maintenant ?`);
+        if (confirmStart) {
+          window.location.href = `quiz.html?id=${quizDebut.id}&formation_id=${formationId}`;
+          return;
+        }
+      }
+    }
+
+    allLessons = [];
+    lessonHierarchy = {};
+
+    if (sommaire.chapitres) {
+      sommaire.chapitres.forEach(chapitre => {
+        if (chapitre.modules) {
+          chapitre.modules.forEach(module => {
+            if (module.lecons) {
+              module.lecons.forEach(lecon => {
+                allLessons.push(lecon);
+                lessonHierarchy[lecon.id] = {
+                  chapitre_titre: chapitre.titre,
+                  chapitre_id: chapitre.id,
+                  module_titre: module.titre
+                };
+              });
+            }
+          });
+        }
+      });
+    }
+
+    await loadProgress();
+
+    let startLesson = null;
+    if (leconId) {
+      startLesson = allLessons.find(l => l.id == leconId);
+    } else {
+      startLesson = allLessons[0];
+    }
+
+    if (!startLesson) throw new Error('Leçon non trouvée');
+
+    currentIndex = allLessons.findIndex(l => l.id === startLesson.id);
+    await loadLesson(startLesson);
+    renderLessonsList();
+
+  } catch(err) {
+    console.error(err);
+    showError(err.message);
+  }
+}
+
+    function renderLessonsList() {
+      const list = document.getElementById('lessonsList');
+      if (!list) return;
+
+      list.innerHTML = allLessons.map((lecon, idx) => {
+        const isCompleted = completedLessons.includes(lecon.id);
+        const isActive = currentLesson && currentLesson.id === lecon.id;
+        return `
+        <li class="lesson-item ${isCompleted ? 'completed' : ''} ${isActive ? 'active' : ''}" 
+            data-lecon-id="${lecon.id}" onclick="selectLesson(${lecon.id})">
+          <i class="bi ${isCompleted ? 'bi-check-circle-fill' : 'bi-play-circle'}"></i>
+          <span style="flex:1; font-size: 0.85rem;">${escapeHtml(lecon.titre)}</span>
+        </li>
+        `;
+      }).join('');
+    }
+
+    function selectLesson(id) {
+      const lesson = allLessons.find(l => l.id === id);
+      if (lesson) {
+        currentIndex = allLessons.findIndex(l => l.id === id);
+        loadLesson(lesson);
+      }
+    }
+
+    async function loadLesson(lesson) {
+      try {
+        currentLesson = lesson;
+        document.getElementById('loadingContent').style.display = 'none';
+        document.getElementById('errorContent').style.display = 'none';
+        document.getElementById('lessonContent').style.display = 'block';
+
+        const lecRes = await fetch(API_URL + '/api/lecons/' + lesson.id, { headers });
+        const fullLesson = lecRes.ok ? await lecRes.json() : lesson;
+
+        document.getElementById('lessonTitle').textContent = fullLesson.titre || 'Leçon';
+        document.getElementById('lessonBody').innerHTML = fullLesson.contenu || '<p>Contenu non disponible</p>';
+
+     // Vidéo
+        const videoContainer = document.getElementById('videoContainer');
+        videoContainer.innerHTML = '';
+        if (fullLesson.video_url) {
+          const videoId = extractYouTubeId(fullLesson.video_url);
+          if (videoId) {
+            videoContainer.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}" allowfullscreen></iframe>`;
+          } else {
+    // Extraire le nom du fichier vidéo
+            let videoFilename = fullLesson.video_url;
+            if (videoFilename.includes('/')) {
+              videoFilename = videoFilename.split('/').pop();
+            }
+            const videoUrl = await protectedUploadUrl(videoFilename);
+            videoContainer.innerHTML = '<video controls style="width:100%;height:100%;object-fit:contain;"></video>';
+            videoContainer.querySelector('video').src = videoUrl;
+          }
+        }
+
+      // Fichiers PDF
+        await loadLessonFiles(lesson.id);
+        await loadNotes(lesson.id);
+
+        document.getElementById('btnPrev').disabled = currentIndex === 0;
+        document.getElementById('btnNext').disabled = currentIndex === allLessons.length - 1;
+
+        const isCompleted = completedLessons.includes(lesson.id);
+        const btn = document.getElementById('btnComplete');
+        if (isCompleted) {
+          btn.classList.add('completed');
+          btn.textContent = '✓ Leçon complétée';
+          btn.disabled = true;
+        } else {
+          btn.classList.remove('completed');
+          btn.textContent = '✓ Marquer complétée';
+          btn.disabled = false;
+        }
+
+        renderLessonsList();
+        window.scrollTo(0, 0);
+
+      } catch(err) {
+        console.error(err);
+        showError(err.message);
+      }
+    }
+
+  async function loadLessonFiles(lessonId) {
+  try {
+    const res = await fetch(API_URL + '/api/fichiers/lecon/' + lessonId, { headers });
+    if (!res.ok) throw new Error('Erreur');
+    const files = await res.json();
+    
+    // Filtrer les PDFs
+    const pdfFiles = files.filter(f => {
+      const mimeType = f.type || f.mime_type || '';
+      const fileName = f.nom_fichier || f.nom || f.nom_original || '';
+      return mimeType === 'application/pdf' || fileName.toLowerCase().endsWith('.pdf');
+    });
+    
+    const list = document.getElementById('filesList');
+    if (pdfFiles.length === 0) {
+      list.innerHTML = '<li>Aucun fichier PDF</li>';
+      return;
+    }
+    
+    list.replaceChildren(...pdfFiles.map(f => {
+      let filename = f.chemin_fichier || f.fichier_url || f.url || '';
+      if (filename.includes('/')) {
+        filename = filename.split('/').pop();
+      }
+      const fileName = f.nom_fichier || f.nom || f.nom_original || 'PDF';
+      
+      const item = document.createElement('li');
+      item.innerHTML = '<a href="#"><i class="bi bi-file-pdf"></i> <span></span><i class="bi bi-download ms-2"></i></a>';
+      const link = item.querySelector('a');
+      link.querySelector('span').textContent = fileName;
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        downloadPDF(filename, fileName);
+      });
+      return item;
+    }));
+  } catch(e) {
+    console.error(e);
+    document.getElementById('filesList').innerHTML = '<li>Erreur chargement</li>';
+  }
+}
+
+// Téléchargement direct
+async function downloadPDF(filename, displayName) {
+  try {
+    const url = await protectedUploadUrl(filename);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = displayName.endsWith('.pdf') ? displayName : displayName + '.pdf';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } catch(e) {
+    console.error('Erreur:', e);
+    alert('Erreur lors du téléchargement');
+  }
+}
+
+    async function loadNotes(lessonId) {
+      try {
+        const res = await fetch(API_URL + '/api/notes/' + lessonId, { headers });
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById('notesText').value = data.contenu || '';
+        } else {
+          document.getElementById('notesText').value = '';
+        }
+      } catch(e) {
+        document.getElementById('notesText').value = '';
+      }
+    }
+
+    async function saveNotes() {
+      const notes = document.getElementById('notesText').value;
+      try {
+        const res = await fetch(API_URL + '/api/notes', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ lecon_id: currentLesson.id, contenu: notes })
+        });
+        if (res.ok) alert('✓ Notes enregistrées');
+        else throw new Error();
+      } catch(e) {
+        localStorage.setItem(`notes_${currentLesson.id}`, notes);
+        alert('✓ Notes enregistrées localement');
+      }
+    }
+
+    async function loadProgress() {
+      try {
+        const res = await fetch(API_URL + '/api/inscriptions/progress/' + formationId, { headers });
+        if (res.ok) {
+          const data = await res.json();
+          const percent = Math.round((data.completed / data.total) * 100) || 0;
+          document.getElementById('progressFill').style.width = percent + '%';
+          document.getElementById('progressPercent').textContent = percent + '%';
+          document.getElementById('progressText').textContent = `${data.completed}/${data.total} leçons`;
+        }
+      } catch(e) { console.error(e); }
+    }
+
+    async function completeLesson() {
+  if (!currentLesson) return;
+
+  const btn = document.getElementById('btnComplete');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Chargement...';
+
+  try {
+    const res = await fetch(API_URL + '/api/inscriptions/complete-lesson', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ lecon_id: currentLesson.id })
+    });
+
+    if (res.ok) {
+      completedLessons.push(currentLesson.id);
+      btn.classList.add('completed');
+      btn.textContent = '✓ Leçon complétée';
+      btn.disabled = true;
+      await loadProgress();
+      renderLessonsList();
+
+      // Vérifier fin de chapitre
+      await checkChapterCompletion();
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = '✓ Marquer complétée';
+      alert('Erreur lors de la validation');
+    }
+  } catch(e) {
+    btn.disabled = false;
+    btn.innerHTML = '✓ Marquer complétée';
+    alert('Erreur: ' + e.message);
+  }
+}
+
+   async function checkChapterCompletion() {
+  const currentChapterId = lessonHierarchy[currentLesson.id]?.chapitre_id;
+  const lessonsInChapter = allLessons.filter(l => lessonHierarchy[l.id]?.chapitre_id === currentChapterId);
+  const allCompleted = lessonsInChapter.every(l => completedLessons.includes(l.id));
+
+  if (allCompleted) {
+    try {
+      // Vérifier les quiz du chapitre (cas_pratique OU quiz de module)
+      const res = await fetch(API_URL + '/api/quiz?chapitre_id=' + currentChapterId, { headers });
+      const quizzes = res.ok ? await res.json() : [];
+      
+      // Chercher d'abord un cas pratique, puis un quiz de module
+      const chapterQuiz = quizzes.find(q => q.type === 'cas_pratique' || q.type === 'module');
+      
+      if (chapterQuiz) {
+        const typeLabel = chapterQuiz.cas_type === 'projet' ? 'projet pratique' : (chapterQuiz.type === 'cas_pratique' ? 'cas pratique' : 'quiz de module');
+        const confirmGo = confirm(`🎉 Chapitre terminé !\n\nUn ${typeLabel} vous attend.\n\nVoulez-vous y accéder maintenant ?`);
+        if (confirmGo) {
+          if (chapterQuiz.cas_type === 'projet') {
+            window.location.href = `cas-pratique.html?id=${chapterQuiz.id}&formation_id=${formationId}`;
+          } else {
+            window.location.href = `quiz.html?id=${chapterQuiz.id}&formation_id=${formationId}`;
+          }
+          return;
+        }
+      }
+
+      // ✅ AJOUT : Vérifier si c'est la fin de la formation (évaluation finale)
+      const allChaptersCompleted = checkAllChaptersCompleted();
+      if (allChaptersCompleted) {
+        // Chercher le quiz final (type 'fin')
+        const quizFin = window.currentSommaire?.evaluations?.find(q => q.type === 'fin');
+        if (quizFin) {
+          const confirmFinal = confirm(`🎉 Félicitations ! Vous avez terminé toutes les leçons !\n\nUn quiz final vous attend pour valider la formation.\n\nVoulez-vous y accéder maintenant ?`);
+          if (confirmFinal) {
+            window.location.href = `quiz.html?id=${quizFin.id}&formation_id=${formationId}`;
+          } else {
+            window.location.href = 'dashboard.html';
+          }
+          return;
+        } else {
+          // Pas de quiz final, projet final ?
+          const confirmFinal = confirm(`🎉 Félicitations ! Vous avez terminé toutes les leçons !\n\nUn projet final vous attend.\n\nVoulez-vous y accéder maintenant ?`);
+          if (confirmFinal) {
+            window.location.href = `cas-pratique.html?formation_id=${formationId}&final=true`;
+          } else {
+            window.location.href = 'dashboard.html';
+          }
+          return;
+        }
+      }
+
+      // Aller au chapitre suivant
+      goToNextChapter();
+    } catch(e) { 
+      console.error(e);
+      goToNextChapter();
+    }
+  } else {
+    // Aller à la leçon suivante
+    if (currentIndex < allLessons.length - 1) {
+      currentIndex++;
+      await loadLesson(allLessons[currentIndex]);
+    }
+  }
+}
+
+    function checkAllChaptersCompleted() {
+  const chapters = [...new Set(allLessons.map(l => lessonHierarchy[l.id]?.chapitre_id))];
+  return chapters.every(chapterId => {
+    const lessonsInChapter = allLessons.filter(l => lessonHierarchy[l.id]?.chapitre_id === chapterId);
+    return lessonsInChapter.every(l => completedLessons.includes(l.id));
+  });
+}
+
+    function goToNextChapter() {
+      const currentChapterId = lessonHierarchy[currentLesson.id]?.chapitre_id;
+      const nextChapterLessons = allLessons.filter(l => lessonHierarchy[l.id]?.chapitre_id > currentChapterId);
+      if (nextChapterLessons.length > 0) {
+        const nextLesson = nextChapterLessons[0];
+        currentIndex = allLessons.findIndex(l => l.id === nextLesson.id);
+        loadLesson(nextLesson);
+      }
+    }
+
+    async function goToPrevious() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        await loadLesson(allLessons[currentIndex]);
+      }
+    }
+
+    async function goToNext() {
+    // Ne pas utiliser goToNext directement, la navigation se fait via completeLesson
+      if (currentIndex < allLessons.length - 1) {
+      // Vérifier si la leçon actuelle est complétée avant de passer à la suivante
+        if (completedLessons.includes(currentLesson.id)) {
+          currentIndex++;
+          await loadLesson(allLessons[currentIndex]);
+        } else {
+          alert('Veuillez d\'abord marquer cette leçon comme complétée.');
+        }
+      }
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : null;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+    }
+
+    function showError(msg) {
+      document.getElementById('loadingContent').style.display = 'none';
+      document.getElementById('lessonContent').style.display = 'none';
+      document.getElementById('errorContent').style.display = 'block';
+      document.getElementById('errorMessage').innerHTML = '<i class="bi bi-exclamation-triangle"></i> ' + msg;
+    }
+
+  // Initialisation
+    loadFormation();
+  </script>
+  <script src="../chatbot.js"></script>
+</body>
+</html>
