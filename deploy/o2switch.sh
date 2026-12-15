@@ -3,7 +3,7 @@ set -eo pipefail
 umask 077
 
 state="$HOME/learning-academy-deploy"
-app="$HOME/learning-academy.re/Back-End"
+app="$HOME/learning-app/Back-End"
 mkdir -p "$state/releases"
 exec 9>"$state/deploy.lock"
 flock -n 9 || exit 0
@@ -23,7 +23,7 @@ fi
 
 test -f "$app/passenger.cjs"
 test -d "$app/uploads"
-source "$HOME/nodevenv/learning-academy/22/bin/activate"
+source "$HOME/nodevenv/learning-app/Back-End/22/bin/activate"
 [[ $(node -p 'process.versions.node.split(".")[0]') == 22 ]]
 # Le même commit réutilise ses dépendances si une tentative HTTPS a échoué.
 release="$state/releases/$revision"

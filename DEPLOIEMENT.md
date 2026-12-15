@@ -6,13 +6,13 @@ GitHub Actions teste les propositions de changement vers `main`. Après un push 
 
 1. Publier le workflow et le dossier `deploy/` sur GitHub. Vérifier dans **Actions → Validation et livraison o2switch** que les deux tâches réussissent sur `main`. Le dépôt doit autoriser le workflow à écrire dans `o2switch-ready`.
 2. Dans le terminal cPanel, configurer une clé SSH de déploiement en lecture seule pour le dépôt `ronan077msi/learning_academy_la_reunion`. Vérifier l’empreinte SSH de GitHub lors de la première connexion et tester `git ls-remote git@github.com:ronan077msi/learning_academy_la_reunion.git refs/heads/o2switch-ready`. [Accès Git sur o2switch](https://faq.o2switch.fr/cpanel/fichiers/gitweb/)
-3. Confirmer dans **Setup Node.js App** l’application Node 22 du domaine `learning-academy.re`, sa racine `~/learning-academy.re/Back-End` et son environnement `~/nodevenv/learning-academy/22`. Le script reprend ces chemins du fichier Apache du projet. Il suppose un dossier `uploads/` persistant à la racine du backend et utilise son fichier `.env` si présent. Les variables définies dans Passenger sont également disponibles à l’application. [Configuration Node.js sur o2switch](https://faq.o2switch.fr/cpanel/logiciels/hebergement-nodejs-multi-version/)
+3. La racine confirmée dans cPanel est `~/learning-app/Back-End`. Le fichier de démarrage existant est `app.js` et le script d’activation de Node.js 22 se trouve dans `~/nodevenv/learning-app/Back-End/22/bin/activate`. Le déploiement réutilise le dossier `uploads/` du backend et son fichier `.env` si présent. Les variables définies dans Passenger sont également disponibles à l’application. [Configuration Node.js sur o2switch](https://faq.o2switch.fr/cpanel/logiciels/hebergement-nodejs-multi-version/)
 4. Exécuter sur le serveur, avec le compte de l’application, une fois la branche validée disponible.
 
    ```bash
    set -e
    state="$HOME/learning-academy-deploy"
-   app="$HOME/learning-academy.re/Back-End"
+   app="$HOME/learning-app/Back-End"
    mkdir -p "$state" "$app/uploads"
    chmod 700 "$state"
    git init --bare "$state/repo.git"
