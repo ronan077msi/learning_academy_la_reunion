@@ -1,4 +1,5 @@
 node_modules/
+Back-End/uploads/
 **/node_modules/
 .env
 .env.*

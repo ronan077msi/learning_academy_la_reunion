@@ -1,0 +1,45 @@
+name: Validation et livraison o2switch
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  valider:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: Back-End/package-lock.json
+      - run: npm ci --omit=dev
+        working-directory: Back-End
+      - name: Vérifier les sources et démarrer le site
+        run: |
+          git ls-files -z -- '*.js' '*.cjs' | xargs -0 -r -n 1 node --check
+          bash -n deploy/o2switch.sh
+          node deploy/smoke.cjs
+
+  livrer:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: valider
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Avancer la branche des versions validées
+        run: |
+          git fetch origin main
+          if [ "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA" ]; then
+            git push origin "$GITHUB_SHA:refs/heads/o2switch-ready"
+          fi

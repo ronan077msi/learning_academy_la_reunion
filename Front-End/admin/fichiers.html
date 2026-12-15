@@ -191,6 +191,12 @@
             <p style="margin-top: 10px; margin-bottom: 0;">Cliquez pour sélectionner ou glissez une vidéo (MP4, AVI, MOV)</p>
             <input type="file" id="videoInput" accept="video/*" onchange="uploadVideo()">
           </div>
+          <form id="youtubeForm" class="mt-3">
+            <label for="youtubeUrl" class="form-label">Ou utiliser un lien YouTube</label>
+            <input type="url" id="youtubeUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=…" required>
+            <p class="form-text">Le lien enregistré devient la vidéo affichée aux élèves pour cette leçon.</p>
+            <button type="submit" class="btn btn-primary">Enregistrer le lien</button>
+          </form>
         </div>
       </div>
 
@@ -299,6 +305,9 @@ async function loadChapitres() {
 
     async function loadFiles() {
       const leconId = document.getElementById('leconSelect').value;
+      const lesson = lessons.find(l => String(l.id) === leconId);
+      const currentUrl = lesson?.video_url || '';
+      document.getElementById('youtubeUrl').value = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be)\//i.test(currentUrl) ? currentUrl : '';
 
       if (!leconId) {
         document.getElementById('uploadSection').style.display = 'none';
@@ -309,6 +318,7 @@ async function loadChapitres() {
       try {
         const res = await fetch(API_URL + '/api/fichiers/lecon/' + leconId, { headers });
         const files = await res.json() || [];
+        if (leconId !== document.getElementById('leconSelect').value) return;
 
         document.getElementById('uploadSection').style.display = 'block';
         document.getElementById('emptyState').style.display = 'none';
@@ -377,6 +387,34 @@ async function loadChapitres() {
       }
     }
 
+    document.getElementById('youtubeForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const leconId = document.getElementById('leconSelect').value;
+      if (!leconId) return;
+      const input = document.getElementById('youtubeUrl');
+      const button = event.currentTarget.querySelector('button');
+      button.disabled = true;
+      try {
+        const res = await fetch(API_URL + '/api/fichiers/lecon/' + leconId + '/youtube', {
+          method: 'PUT',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: input.value.trim() })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Enregistrement impossible.');
+        const lesson = lessons.find(l => String(l.id) === leconId);
+        if (lesson) lesson.video_url = data.video_url;
+        if (document.getElementById('leconSelect').value === leconId) {
+          input.value = data.video_url;
+          alert('Lien YouTube enregistré.');
+        }
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
     async function uploadVideo() {
       const file = document.getElementById('videoInput').files[0];
       if (!file) return;
@@ -399,6 +437,8 @@ async function loadChapitres() {
         const data = await res.json();
         if (res.ok) {
           alert('Vidéo uploadée avec succès');
+          const lesson = lessons.find(l => String(l.id) === leconId);
+          if (lesson) lesson.video_url = data.video_url;
           document.getElementById('videoInput').value = '';
           loadFiles();
         } else {

@@ -81,6 +81,35 @@ exports.uploadLessonVideo = async (req, res) => {
   }
 };
 
+// Le lecteur élève utilise video_url pour les vidéos locales et YouTube.
+exports.setLessonYouTube = async (req, res) => {
+  let id;
+  try {
+    const url = new URL(req.body?.url);
+    if (['http:', 'https:'].includes(url.protocol) && !url.username && !url.password && !url.port) {
+      if (url.hostname === 'youtu.be') {
+        id = url.pathname.slice(1);
+      } else if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname)) {
+        id = url.pathname === '/watch' ? url.searchParams.get('v')
+          : url.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)\/?$/)?.[1];
+      }
+    }
+  } catch {
+    // Une URL incomplète reçoit le même message que les autres formats invalides.
+  }
+  if (!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)) {
+    return res.status(400).json({ message: 'Saisissez le lien d’une vidéo YouTube.' });
+  }
+  const video_url = 'https://www.youtube.com/watch?v=' + id;
+  try {
+    const [result] = await db.query('UPDATE lecons SET video_url = ? WHERE id = ?', [video_url, req.params.lecon_id]);
+    if (!result.affectedRows) return res.status(404).json({ message: 'Leçon introuvable.' });
+    res.json({ video_url });
+  } catch (err) {
+    return serverError(res, err);
+  }
+};
+
 // 📎 Récupérer les fichiers d'une leçon
 exports.getLessonFiles = async (req, res) => {
   const { lecon_id } = req.params;

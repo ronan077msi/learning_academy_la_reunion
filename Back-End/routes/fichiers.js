@@ -17,6 +17,7 @@ router.post('/lecon/:lecon_id/pdf', auth, adminCheck, upload('file', 'pdf'), fic
  * Upload vidéo pour une leçon (admin only)
  */
 router.post('/lecon/:lecon_id/video', auth, adminCheck, upload('file', 'video'), fichiersController.uploadLessonVideo);
+router.put('/lecon/:lecon_id/youtube', auth, adminCheck, fichiersController.setLessonYouTube);
 
 /**
  * GET /api/fichiers/lecon/:lecon_id
