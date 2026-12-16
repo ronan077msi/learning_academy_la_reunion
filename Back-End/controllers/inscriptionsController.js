@@ -343,7 +343,7 @@ exports.requestEnrollment = async (req, res) => {
   try {
     // Récupérer les infos
     const [eleve] = await db.query('SELECT identifiant, nom, prenom, email FROM utilisateurs WHERE id = ?', [utilisateur_id]);
-    const [formation] = await db.query('SELECT titre, prix FROM formations WHERE id = ?', [formation_id]);
+    const [formation] = await db.query('SELECT titre, prix, prix_visible FROM formations WHERE id = ?', [formation_id]);
     const [admins] = await db.query('SELECT email FROM utilisateurs WHERE role = "admin"');
 
     if (!eleve[0] || !formation[0]) {
@@ -412,7 +412,7 @@ exports.requestEnrollment = async (req, res) => {
             <li>Après validation, vous recevrez votre confirmation d'inscription</li>
           </ol>
 
-          <p style="color: #e67e22;"> Frais de formation : ${formation[0].prix || 'À consulter'} €</p>
+          ${Number(formation[0].prix_visible) !== 0 ? `<p style="color: #e67e22;"> Frais de formation : ${formation[0].prix || '&#192; consulter'} &#8364;</p>` : ''}
 
           <hr style="margin: 20px 0;">
 

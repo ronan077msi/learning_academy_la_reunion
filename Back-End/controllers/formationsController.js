@@ -4,7 +4,7 @@ const db = require('../models/db');
 exports.list = async (req, res) => {
   try {
     const [rows] = await db.query(
-      'SELECT id, titre, description, image, image_url, categorie, statut, niveau, duree, prix, certificat_actif, certificat_mode, certificat_email FROM formations ORDER BY created_at DESC LIMIT 200'
+      'SELECT id, titre, description, image, image_url, categorie, statut, niveau, duree, prix, prix_visible, certificat_actif, certificat_mode, certificat_email FROM formations ORDER BY created_at DESC LIMIT 200'
     );
     res.json(rows);
   } catch (err) {
@@ -36,13 +36,14 @@ exports.get = async (req, res) => {
 };
 
 exports.create = async (req, res) => {
-  const { titre, description, categorie, image_url, statut, niveau, duree, prix, certificat_actif, certificat_mode, certificat_email } = req.body;
+  const { titre, description, categorie, image_url, statut, niveau, duree, prix, prix_visible, certificat_actif, certificat_mode, certificat_email } = req.body;
   if (!titre) return res.status(400).json({ message: 'Titre requis' });
   const imageUrl = req.file ? `/uploads/${req.file.filename}` : (image_url || null);
+  const prixVisible = prix_visible === undefined ? 1 : Number(prix_visible) === 0 ? 0 : 1;
   try {
     const [result] = await db.query(
-      `INSERT INTO formations (titre, description, categorie, image_url, statut, niveau, duree, prix, certificat_actif, certificat_mode, certificat_email) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [titre, description || null, categorie || null, imageUrl, statut || 'publie', niveau || 'debutant', duree || null, prix || 0, certificat_actif !== undefined ? certificat_actif : 1, certificat_mode || 'auto', certificat_email || null]
+      `INSERT INTO formations (titre, description, categorie, image_url, statut, niveau, duree, prix, prix_visible, certificat_actif, certificat_mode, certificat_email) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [titre, description || null, categorie || null, imageUrl, statut || 'publie', niveau || 'debutant', duree || null, prix || 0, prixVisible, certificat_actif !== undefined ? certificat_actif : 1, certificat_mode || 'auto', certificat_email || null]
     );
     res.status(201).json({ id: result.insertId, message: 'Formation créée' });
   } catch (err) {
@@ -52,12 +53,13 @@ exports.create = async (req, res) => {
 
 exports.update = async (req, res) => {
   const { id } = req.params;
-  const { titre, description, categorie, image_url, statut, niveau, duree, prix, certificat_actif, certificat_mode, certificat_email } = req.body;
+  const { titre, description, categorie, image_url, statut, niveau, duree, prix, prix_visible, certificat_actif, certificat_mode, certificat_email } = req.body;
   const imageUrl = req.file ? `/uploads/${req.file.filename}` : (image_url || null);
+  const prixVisible = prix_visible === undefined ? null : Number(prix_visible) === 0 ? 0 : 1;
   try {
     await db.query(
-      `UPDATE formations SET titre=?, description=?, categorie=?, image_url=?, statut=?, niveau=?, duree=?, prix=?, certificat_actif=?, certificat_mode=?, certificat_email=? WHERE id=?`,
-      [titre, description || null, categorie || null, imageUrl, statut || 'publie', niveau || 'debutant', duree || null, prix || 0, certificat_actif !== undefined ? certificat_actif : 1, certificat_mode || 'auto', certificat_email || null, id]
+      `UPDATE formations SET titre=?, description=?, categorie=?, image_url=?, statut=?, niveau=?, duree=?, prix=?, prix_visible=COALESCE(?, prix_visible), certificat_actif=?, certificat_mode=?, certificat_email=? WHERE id=?`,
+      [titre, description || null, categorie || null, imageUrl, statut || 'publie', niveau || 'debutant', duree || null, prix || 0, prixVisible, certificat_actif !== undefined ? certificat_actif : 1, certificat_mode || 'auto', certificat_email || null, id]
     );
     res.json({ message: 'Formation mise à jour' });
   } catch (err) {

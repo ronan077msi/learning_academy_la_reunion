@@ -1,4 +1,7 @@
 -- Migration: Add chapitres table and update modules schema
+-- Historical migration for databases created before chapters existed.
+-- Do not run after importing schema.sql, which already includes these changes.
+-- Review ID types and constraints in the target database before any legacy upgrade.
 -- This migration adds support for Chapitre (Chapter) level in the hierarchy:
 -- Formation → Chapitre → Module → Leçon
 

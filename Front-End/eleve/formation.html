@@ -567,7 +567,7 @@
             <div class="course-title">${escapeHtml(f.titre || 'Formation')}</div>
             <div class="course-meta">
               <span><i class="bi bi-clock"></i> ${escapeHtml(f.duree || 'Variable')}</span>
-              <span><i class="bi bi-tag"></i> ${f.prix > 0 ? f.prix + ' €' : 'Gratuit'}</span>
+              ${Number(f.prix_visible) !== 0 ? `<span><i class="bi bi-tag"></i> ${f.prix > 0 ? f.prix + ' &#8364;' : 'Gratuit'}</span>` : ''}
               <span><i class="bi bi-award"></i> <span style="color: var(--gold);">${f.certificat_actif ? 'Certificat' : 'Attestation'}</span></span>
             </div>
            <button class="btn-gold w-100 mt-2" onclick="event.stopPropagation();requestInscription(${f.id}, '${escapeHtml(f.titre)}')">

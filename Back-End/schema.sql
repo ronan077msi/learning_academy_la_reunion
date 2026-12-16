@@ -1,13 +1,7 @@
--- Learning Academy: reconstructed MariaDB schema for LOCAL DEVELOPMENT.
--- Source: active backend queries plus the partial SQL/JS migrations in the
--- Desktop copy. This creates structure only; it does not restore lost records.
--- Do not import this into production without reviewing it and taking a backup.
-
-CREATE DATABASE IF NOT EXISTS learning_academy_dev
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE learning_academy_dev;
+-- Learning Academy: initial MariaDB schema for a new installation.
+-- Create and select the target database before importing this file.
+-- This file creates tables only. Restore a database backup to recover data.
+-- The chapter structure is already included here.
 
 -- Accounts used by the login and student/admin controllers.
 CREATE TABLE IF NOT EXISTS utilisateurs (
@@ -40,6 +34,7 @@ CREATE TABLE IF NOT EXISTS formations (
   niveau VARCHAR(60) NOT NULL DEFAULT 'debutant',
   duree VARCHAR(100) NULL,
   prix DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  prix_visible TINYINT(1) NOT NULL DEFAULT 1,
   certificat_actif TINYINT(1) NOT NULL DEFAULT 1,
   certificat_mode VARCHAR(40) NOT NULL DEFAULT 'auto',
   certificat_email VARCHAR(254) NULL,

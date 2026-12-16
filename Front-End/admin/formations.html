@@ -151,6 +151,11 @@
             <div class="col-md-6">
               <label class="form-label fw-bold">Prix (€)</label>
               <input type="number" class="form-control" id="prix" value="0" min="0" step="0.01">
+              <div class="form-check form-switch mt-3">
+                <input class="form-check-input" type="checkbox" role="switch" id="prix_visible" checked>
+                <label class="form-check-label" for="prix_visible">Afficher le prix aux apprenants</label>
+                <div class="form-text">D&eacute;cochez pour conserver le prix sans l'afficher aux apprenants.</div>
+              </div>
             </div>
             <div class="col-12">
               <label class="form-label fw-bold">Description</label>
@@ -250,6 +255,7 @@
       document.getElementById('niveau').value = 'debutant';
       document.getElementById('duree').value = '';
       document.getElementById('prix').value = '0';
+      document.getElementById('prix_visible').checked = true;
       document.getElementById('image_url').value = '';
       document.getElementById('statut').value = 'publie';
       document.getElementById('certificat_actif').checked = true;
@@ -287,7 +293,7 @@
             <td>${f.categorie || '-'}</td>
             <td>${f.niveau === 'debutant' ? '🟢 Débutant' : f.niveau === 'intermediaire' ? '🟡 Intermédiaire' : f.niveau === 'avance' ? '🔴 Avancé' : '-'}</td>
             <td>${f.duree || '-'}</td>
-            <td>${f.prix > 0 ? f.prix + ' €' : 'Gratuit'}</td>
+            <td>${f.prix_visible != null && Number(f.prix_visible) === 0 ? 'Masqu&eacute;' : f.prix > 0 ? f.prix + ' &#8364;' : 'Gratuit'}</td>
             <td class="text-center">
               <span class="badge ${f.statut === 'publie' ? 'bg-success' : 'bg-warning text-dark'}">
                 ${f.statut === 'publie' ? '✓ Publié' : '◯ Brouillon'}
@@ -323,6 +329,7 @@
   document.getElementById('niveau').value = f.niveau || 'debutant';
   document.getElementById('duree').value = f.duree || '';
   document.getElementById('prix').value = f.prix || 0;
+  document.getElementById('prix_visible').checked = f.prix_visible == null || Number(f.prix_visible) !== 0;
   document.getElementById('image_url').value = f.image_url || '';
   document.getElementById('statut').value = f.statut || 'publie';
   document.getElementById('certificat_actif').checked = f.certificat_actif != 0;
@@ -353,6 +360,7 @@ async function saveFormation() {
   formData.append('niveau', document.getElementById('niveau').value);
   formData.append('duree', document.getElementById('duree').value.trim());
   formData.append('prix', document.getElementById('prix').value || 0);
+  formData.append('prix_visible', document.getElementById('prix_visible').checked ? 1 : 0);
   formData.append('statut', document.getElementById('statut').value);
   formData.append('certificat_actif', document.getElementById('certificat_actif').checked ? 1 : 0);
   formData.append('certificat_mode', document.getElementById('certificat_mode').value);
